@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Tenancy\Http\Controllers;
+
+use App\Domain\Tenancy\Actions\RegisterIndependentTeacherAction;
+use App\Domain\Tenancy\Http\Requests\RegisterIndependentTeacherRequest;
+use App\Domain\Tenancy\Http\Resources\TeacherResource;
+use App\Support\ApiResponse;
+use Illuminate\Http\JsonResponse;
+
+final class TeacherAuthController
+{
+    public function register(
+        RegisterIndependentTeacherRequest $request,
+        RegisterIndependentTeacherAction $action,
+    ): JsonResponse {
+        /** @var array{name: string, mobile: string, email?: ?string, password: string, governorate?: ?string, subject: string, grade_levels?: ?list<string>, approx_students_count?: ?int} $validated */
+        $validated = $request->validated();
+        $teacher = $action->execute($validated);
+
+        return ApiResponse::success([
+            'teacher' => TeacherResource::make($teacher),
+            'pending_approval' => true,
+        ], [], 201);
+    }
+}

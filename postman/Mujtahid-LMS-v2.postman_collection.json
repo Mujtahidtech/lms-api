@@ -1,0 +1,363 @@
+{
+  "info": {
+    "name": "Mujtahid LMS v2 API",
+    "description": "Clean modular API collection for Mujtahid LMS v2 (Phase 1: Auth, Registrations, Approvals, Users & Directories).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{token}}", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "01 · Auth & Supervisor",
+      "item": [
+        {
+          "name": "Mujtahid Admin Register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res?.data?.token) { pm.environment.set('token', res.data.token); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Admin-Secret", "value": "{{adminSecret}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Mujtahid Supervisor\",\n  \"email\": \"admin@mujtahid.test\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/mujtahid-admin/register"
+          }
+        },
+        {
+          "name": "Login (Unified: Email / Mobile / Slug)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res?.data?.token) { pm.environment.set('token', res.data.token); }",
+                  "if (res?.data?.user?.center?.id) { pm.environment.set('centerId', res.data.user.center.id); }",
+                  "if (res?.data?.user?.teacher?.id) { pm.environment.set('teacherId', res.data.user.teacher.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"admin@mujtahid.test\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/auth/me"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 · Registrations (Center & Independent Teacher)",
+      "item": [
+        {
+          "name": "Center Register (Pending Approval)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res?.data?.center?.id) { pm.environment.set('centerId', res.data.center.id); }",
+                  "if (res?.data?.center?.user_id) { pm.environment.set('pendingUserId', res.data.center.user_id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"أحمد محمود\",\n  \"mobile\": \"01011112222\",\n  \"email\": \"center@example.com\",\n  \"password\": \"Password123!\",\n  \"governorate\": \"Cairo\",\n  \"center_name\": \"سنتر النور التعليمي\",\n  \"approx_teachers_count\": 10,\n  \"address\": \"مدينة نصر، القاهرة\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/center/register"
+          }
+        },
+        {
+          "name": "Independent Teacher Register (Pending Approval)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res?.data?.teacher?.id) { pm.environment.set('independentTeacherId', res.data.teacher.id); }",
+                  "if (res?.data?.teacher?.user_id) { pm.environment.set('pendingUserId', res.data.teacher.user_id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"مستر كريم حسن\",\n  \"mobile\": \"01022223333\",\n  \"email\": \"karim@example.com\",\n  \"password\": \"Password123!\",\n  \"governorate\": \"Giza\",\n  \"subject\": \"فيزياء\",\n  \"grade_levels\": [\"الصف الأول الثانوي\", \"الصف الثاني الثانوي\"],\n  \"approx_students_count\": 150\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/auth/teacher/register"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 · Supervisor Approvals & Directories",
+      "item": [
+        {
+          "name": "List Pending Accounts",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/admin/pending-accounts"
+          }
+        },
+        {
+          "name": "Approve Pending Account",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/admin/accounts/{{pendingUserId}}/approve"
+          }
+        },
+        {
+          "name": "Reject Pending Account",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"بيانات التواصل غير مكتملة\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/admin/accounts/{{pendingUserId}}/reject"
+          }
+        },
+        {
+          "name": "List All Users (4 Roles)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/users"
+          }
+        },
+        {
+          "name": "Filter Users by Role",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users?role=student",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "users"],
+              "query": [{ "key": "role", "value": "student" }]
+            }
+          }
+        },
+        {
+          "name": "List Independent Teachers",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/teachers/independent"
+          }
+        },
+        {
+          "name": "List Center-Affiliated Teachers",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/teachers/centers"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 · Center & Teacher Management",
+      "item": [
+        {
+          "name": "Center: Create Teacher",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res?.data?.teacher?.id) { pm.environment.set('teacherId', res.data.teacher.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"أ. سارة علي\",\n  \"mobile\": \"01044445555\",\n  \"email\": \"sara@example.com\",\n  \"password\": \"Password123!\",\n  \"subject\": \"كيمياء\",\n  \"grade_levels\": [\"الصف الثالث الثانوي\"]\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/centers/{{centerId}}/teachers"
+          }
+        },
+        {
+          "name": "Center: List Teachers",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/centers/{{centerId}}/teachers"
+          }
+        },
+        {
+          "name": "Center: List Students",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/centers/{{centerId}}/students"
+          }
+        },
+        {
+          "name": "Teacher: List Students",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/teachers/{{teacherId}}/students"
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 · Students & Guardians",
+      "item": [
+        {
+          "name": "Create Student (Dashboard)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res?.data?.student?.id) { pm.environment.set('studentId', res.data.student.id); }",
+                  "if (res?.data?.credentials?.slug) { pm.environment.set('studentSlug', res.data.credentials.slug); }",
+                  "if (res?.data?.credentials?.password) { pm.environment.set('studentPassword', res.data.credentials.password); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"يوسف محمد علي\",\n  \"mobile\": \"01066667777\",\n  \"email\": \"youssef@example.com\",\n  \"parent_mobile\": \"01088889999\",\n  \"teacher_id\": \"{{teacherId}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/students"
+          }
+        },
+        {
+          "name": "Create Guardian (Dashboard)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res?.data?.credentials?.slug) { pm.environment.set('guardianSlug', res.data.credentials.slug); }",
+                  "if (res?.data?.credentials?.password) { pm.environment.set('guardianPassword', res.data.credentials.password); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"student_id\": \"{{studentId}}\",\n  \"name\": \"محمد علي والد يوسف\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/guardians"
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 · Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/health"
+          }
+        }
+      ]
+    }
+  ]
+}

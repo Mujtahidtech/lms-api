@@ -1,0 +1,17 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Support\ApiResponse;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('v1')->group(function (): void {
+    Route::get('health', fn () => ApiResponse::success([
+        'status' => 'ok',
+        'service' => 'lms-api-v2',
+    ]));
+
+    require app_path('Domain/Identity/Routes/api.php');
+    require app_path('Domain/Tenancy/Routes/api.php');
+    require app_path('Domain/Academics/Routes/api.php');
+});
