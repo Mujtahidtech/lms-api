@@ -8,9 +8,11 @@ use App\Domain\Academics\Models\Student;
 use App\Domain\Identity\Contracts\RoleProvisionerContract;
 use App\Domain\Identity\Enums\AccountStatus;
 use App\Domain\Identity\Enums\UserRole;
+use App\Domain\Subscriptions\Services\SubscriptionService;
 use App\Domain\Tenancy\Models\Center;
 use App\Domain\Tenancy\Models\Teacher;
 use App\Models\User;
+use App\Support\Access;
 use App\Support\PasswordGenerator;
 use App\Support\SlugGenerator;
 use Illuminate\Support\Facades\DB;
@@ -23,12 +25,18 @@ final class CreateStudentAction
     /**
      * Create a student account from the dashboard and generate login slug + password.
      *
-     * @param  array{name: string, mobile?: ?string, email?: ?string, parent_mobile: string, teacher_id?: ?string, center_id?: ?string}  $data
+     * @param  array{name: string, mobile?: ?string, email?: ?string, parent_mobile: string, teacher_id?: ?string, center_id?: ?string, sibling_group_code?: ?string}  $data
      * @return array{student: Student, slug: string, password: string}
      */
     public function execute(User $actor, array $data): array
     {
         [$centerId, $teacherId] = $this->resolveOwnership($actor, $data);
+
+        $subscriber = Access::subscriberFor($centerId, $teacherId);
+        if ($subscriber !== null) {
+            $count = Student::query()->where($centerId ? 'center_id' : 'teacher_id', $centerId ?? $teacherId)->count();
+            app(SubscriptionService::class)->assertWithinLimit($subscriber, 'max_students', $count);
+        }
 
         return DB::transaction(function () use ($actor, $data, $centerId, $teacherId): array {
             $name = trim($data['name']);
@@ -52,6 +60,7 @@ final class CreateStudentAction
                 'center_id' => $centerId,
                 'teacher_id' => $teacherId,
                 'parent_mobile' => trim($data['parent_mobile']),
+                'sibling_group_code' => isset($data['sibling_group_code']) && $data['sibling_group_code'] !== '' ? trim($data['sibling_group_code']) : null,
                 'created_by' => $actor->id,
             ]);
 
@@ -76,6 +85,10 @@ final class CreateStudentAction
      */
     private function resolveOwnership(User $actor, array $data): array
     {
+        if ($actor->role === UserRole::Assistant) {
+            return Access::ownership($actor, $data['teacher_id'] ?? null, teacherRequired: true);
+        }
+
         if ($actor->role === UserRole::Teacher) {
             $teacher = $actor->teacher;
             if (! $teacher) {

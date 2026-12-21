@@ -9,6 +9,7 @@ enum UserRole: string
     case Supervisor = 'supervisor';
     case Center = 'center';
     case Teacher = 'teacher';
+    case Assistant = 'assistant';
     case Student = 'student';
     case Guardian = 'guardian';
 
@@ -22,6 +23,7 @@ enum UserRole: string
         return [
             self::Center->value,
             self::Teacher->value,
+            self::Assistant->value,
             self::Student->value,
             self::Guardian->value,
         ];

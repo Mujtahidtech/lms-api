@@ -20,6 +20,10 @@ final class StudentResource extends JsonResource
             'center_id' => $this->center_id,
             'teacher_id' => $this->teacher_id,
             'parent_mobile' => $this->parent_mobile,
+            'sibling_group_code' => $this->sibling_group_code,
+            'wallet_balance_cents' => $this->wallet_balance_cents,
+            'groups' => $this->whenLoaded('groups', fn () => $this->groups->map(fn ($g) => ['id' => $g->id, 'name' => $g->toArray()['name']])),
+            'created_at' => $this->created_at?->toISOString(),
             'user' => $this->whenLoaded('user', fn () => $this->user ? [
                 'id' => $this->user->id,
                 'name' => $this->user->name,

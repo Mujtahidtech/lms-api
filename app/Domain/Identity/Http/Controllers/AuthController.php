@@ -10,6 +10,8 @@ use App\Domain\Identity\Actions\RegisterSupervisorAction;
 use App\Domain\Identity\Http\Requests\LoginRequest;
 use App\Domain\Identity\Http\Requests\RegisterSupervisorRequest;
 use App\Domain\Identity\Http\Resources\UserResource;
+use App\Domain\Subscriptions\Services\SubscriptionService;
+use App\Support\Access;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -32,9 +34,15 @@ final class AuthController
 
     public function login(LoginRequest $request, LoginAction $action): JsonResponse
     {
-        /** @var array{login: string, password: string} $validated */
+        /** @var array{login: string, password: string, device_id?: ?string, device_name?: ?string} $validated */
         $validated = $request->validated();
-        $result = $action->execute($validated['login'], $validated['password']);
+        $result = $action->execute(
+            $validated['login'],
+            $validated['password'],
+            $validated['device_id'] ?? null,
+            $validated['device_name'] ?? null,
+            $request->ip(),
+        );
 
         if (isset($result['error_code'])) {
             return ApiResponse::error(
@@ -66,11 +74,16 @@ final class AuthController
             'student.center',
             'student.teacher.user',
             'guardian.students.user',
+            'assistant',
         ]);
+
+        $subscriber = Access::subscriber($user);
 
         return ApiResponse::success([
             'user' => UserResource::make($user),
             'permissions' => $user->getAllPermissions()->pluck('name')->values(),
+            'assistant_permissions' => $user->assistant->permissions ?? [],
+            'subscription' => $subscriber && ! $user->isSupervisor() ? app(SubscriptionService::class)->summary($subscriber) : null,
         ]);
     }
 }

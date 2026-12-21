@@ -19,7 +19,7 @@ final class CreateCenterTeacherAction
     /**
      * Create an active teacher belonging to a specific center.
      *
-     * @param  array{name: string, mobile: string, email?: ?string, password: string, governorate?: ?string, subject: string, grade_levels?: ?list<string>}  $data
+     * @param  array{name: string, mobile: string, email?: ?string, password: string, governorate?: ?string, subject: string, subject_en?: ?string, grade_levels?: ?list<string>}  $data
      */
     public function execute(User $actor, Center $center, array $data): Teacher
     {
@@ -41,6 +41,7 @@ final class CreateCenterTeacherAction
                 'center_id' => $center->id,
                 'is_independent' => false,
                 'subject' => trim($data['subject']),
+                'subject_en' => $data['subject_en'] ?? null,
                 'grade_levels' => $data['grade_levels'] ?? [],
                 'approved_by' => $actor->id,
                 'approved_at' => now(),

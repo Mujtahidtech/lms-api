@@ -10,6 +10,7 @@ use App\Domain\Tenancy\Http\Requests\StoreCenterTeacherRequest;
 use App\Domain\Tenancy\Http\Resources\CenterResource;
 use App\Domain\Tenancy\Http\Resources\TeacherResource;
 use App\Domain\Tenancy\Models\Center;
+use App\Domain\Tenancy\Models\Teacher;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -75,5 +76,44 @@ final class CenterManagementController
             'current_page' => $students->currentPage(),
             'last_page' => $students->lastPage(),
         ]);
+    }
+
+    public function updateTeacher(Request $request, Center $center, Teacher $teacher): JsonResponse
+    {
+        Gate::authorize('manageTeachers', $center);
+        abort_unless($teacher->center_id === $center->id, 404, 'Resource not found.');
+
+        $data = $request->validate([
+            'name' => ['sometimes', 'string', 'max:255'],
+            'subject_ar' => ['sometimes', 'string', 'max:120'],
+            'subject_en' => ['nullable', 'string', 'max:120'],
+            'grade_levels' => ['nullable', 'array'],
+            'grade_levels.*' => ['string', 'max:100'],
+            'password' => ['sometimes', 'string', 'min:8'],
+            'status' => ['sometimes', 'in:active,suspended'],
+        ]);
+
+        $teacher->update(array_filter([
+            'subject' => $data['subject_ar'] ?? null,
+            'subject_en' => $data['subject_en'] ?? null,
+            'grade_levels' => $data['grade_levels'] ?? null,
+        ], fn ($v) => $v !== null));
+        $teacher->user->update(array_intersect_key($data, array_flip(['name', 'password', 'status'])));
+        if (($data['status'] ?? null) === 'suspended') {
+            $teacher->user->tokens()->delete();
+        }
+
+        return ApiResponse::success(['teacher' => TeacherResource::make($teacher->fresh(['user', 'center']))]);
+    }
+
+    public function destroyTeacher(Request $request, Center $center, Teacher $teacher): JsonResponse
+    {
+        Gate::authorize('manageTeachers', $center);
+        abort_unless($teacher->center_id === $center->id, 404, 'Resource not found.');
+
+        $teacher->user->tokens()->delete();
+        $teacher->user->delete();
+
+        return ApiResponse::success(['deleted' => true]);
     }
 }

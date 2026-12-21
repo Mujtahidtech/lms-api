@@ -38,6 +38,7 @@ final class RoleProvisioner implements RoleProvisionerContract
             'students.view',
             'guardians.create',
         ],
+        UserRole::Assistant->value => [],
         UserRole::Student->value => [],
         UserRole::Guardian->value => [],
     ];

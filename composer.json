@@ -10,12 +10,15 @@
         "laravel/framework": "^13.17",
         "laravel/sanctum": "^4.5",
         "laravel/tinker": "^3.0",
+        "openspout/openspout": "^5.3",
+        "pusher/pusher-php-server": "^7.3",
         "spatie/laravel-activitylog": "^4.12",
         "spatie/laravel-permission": "^8.6"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
         "larastan/larastan": "^3.16",
+        "laravel/boost": "^2.11",
         "laravel/pail": "^1.2.5",
         "laravel/pao": "^1.0.6",
         "laravel/pint": "^1.27",

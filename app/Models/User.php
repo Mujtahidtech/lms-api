@@ -8,11 +8,14 @@ use App\Domain\Academics\Models\Guardian;
 use App\Domain\Academics\Models\Student;
 use App\Domain\Identity\Enums\AccountStatus;
 use App\Domain\Identity\Enums\UserRole;
+use App\Domain\Identity\Models\UserDevice;
+use App\Domain\Team\Models\Assistant;
 use App\Domain\Tenancy\Models\Center;
 use App\Domain\Tenancy\Models\Teacher;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -35,6 +38,7 @@ class User extends Authenticatable
         'role',
         'status',
         'governorate',
+        'locale',
         'password',
         'email_verified_at',
     ];
@@ -78,6 +82,18 @@ class User extends Authenticatable
     public function guardian(): HasOne
     {
         return $this->hasOne(Guardian::class);
+    }
+
+    /** @return HasOne<Assistant, $this> */
+    public function assistant(): HasOne
+    {
+        return $this->hasOne(Assistant::class);
+    }
+
+    /** @return HasMany<UserDevice, $this> */
+    public function devices(): HasMany
+    {
+        return $this->hasMany(UserDevice::class);
     }
 
     public function isSupervisor(): bool

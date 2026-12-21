@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Tenancy\Http\Controllers;
 
+use App\Domain\Identity\Http\Middleware\EnsureAccountIsActive;
 use App\Domain\Tenancy\Actions\RegisterIndependentTeacherAction;
 use App\Domain\Tenancy\Http\Requests\RegisterIndependentTeacherRequest;
 use App\Domain\Tenancy\Http\Resources\TeacherResource;
@@ -20,9 +21,14 @@ final class TeacherAuthController
         $validated = $request->validated();
         $teacher = $action->execute($validated);
 
+        // Signing up logs the owner in straight away with view-only access until a supervisor approves the account.
+        $token = $teacher->user->createToken('signup')->plainTextToken;
+
         return ApiResponse::success([
             'teacher' => TeacherResource::make($teacher),
             'pending_approval' => true,
+            'access' => EnsureAccountIsActive::VIEW_ONLY,
+            'token' => $token,
         ], [], 201);
     }
 }

@@ -33,6 +33,8 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {
         Route::post('teachers', [CenterManagementController::class, 'storeTeacher']);
         Route::get('teachers', [CenterManagementController::class, 'teachers']);
         Route::get('students', [CenterManagementController::class, 'students']);
+        Route::put('teachers/{teacher}', [CenterManagementController::class, 'updateTeacher']);
+        Route::delete('teachers/{teacher}', [CenterManagementController::class, 'destroyTeacher']);
     });
 
     // Teacher's students (Supervisor, owning Center, or the Teacher themselves)

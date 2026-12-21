@@ -19,17 +19,14 @@ final class StoreStudentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => [
-                'required',
-                'string',
-                'max:255',
-                Rule::unique('users', 'name')->where('role', UserRole::Student->value),
-            ],
+            'name' => ['required', 'string', 'max:255', Rule::unique('users', 'name')->where('role', UserRole::Student->value)],
             'mobile' => ['nullable', 'string', 'min:10', 'max:20', 'regex:/^[0-9+]+$/', Rule::unique('users', 'mobile')],
             'email' => ['nullable', 'email', 'max:255', Rule::unique('users', 'email')],
             'parent_mobile' => ['required', 'string', 'min:10', 'max:20', 'regex:/^[0-9+]+$/'],
             'teacher_id' => ['nullable', 'string'],
             'center_id' => ['nullable', 'string'],
+            'group_id' => ['nullable', 'string', 'exists:groups,id'],
+            'sibling_group_code' => ['nullable', 'string', 'max:50'],
         ];
     }
 }

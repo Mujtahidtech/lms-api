@@ -19,7 +19,12 @@ class Center extends Model
     protected $fillable = [
         'user_id',
         'name',
+        'name_en',
         'address',
+        'address_en',
+        'grade_levels',
+        'student_device_limit',
+        'onboarding_completed_at',
         'approx_teachers_count',
         'approved_by',
         'approved_at',
@@ -32,6 +37,9 @@ class Center extends Model
         return [
             'approx_teachers_count' => 'integer',
             'approved_at' => 'datetime',
+            'grade_levels' => 'array',
+            'student_device_limit' => 'integer',
+            'onboarding_completed_at' => 'datetime',
         ];
     }
 

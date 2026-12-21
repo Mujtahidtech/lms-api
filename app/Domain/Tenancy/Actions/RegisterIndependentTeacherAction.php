@@ -18,7 +18,7 @@ final class RegisterIndependentTeacherAction
     /**
      * Register a standalone independent teacher in pending status awaiting supervisor approval.
      *
-     * @param  array{name: string, mobile: string, email?: ?string, password: string, governorate?: ?string, subject: string, grade_levels?: ?list<string>, approx_students_count?: ?int}  $data
+     * @param  array{name: string, mobile: string, email?: ?string, password: string, governorate?: ?string, subject: string, subject_en?: ?string, grade_levels?: ?list<string>, approx_students_count?: ?int}  $data
      */
     public function execute(array $data): Teacher
     {
@@ -40,6 +40,7 @@ final class RegisterIndependentTeacherAction
                 'center_id' => null,
                 'is_independent' => true,
                 'subject' => trim($data['subject']),
+                'subject_en' => $data['subject_en'] ?? null,
                 'grade_levels' => $data['grade_levels'] ?? [],
                 'approx_students_count' => $data['approx_students_count'] ?? null,
             ]);

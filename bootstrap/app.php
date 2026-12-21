@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 use App\Domain\Identity\Http\Middleware\EnsureAccountIsActive;
 use App\Domain\Identity\Http\Middleware\EnsureAdminSecret;
+use App\Domain\Subscriptions\Http\Middleware\RequireFeature;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\SetLocale;
 use App\Support\ApiResponse;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -29,9 +31,19 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
+    ->withBroadcasting(
+        __DIR__.'/../routes/channels.php',
+        ['prefix' => 'api', 'middleware' => ['api', 'auth:sanctum']],
+    )
+    ->withCommands([
+        __DIR__.'/../app/Domain/Subscriptions/Console',
+        __DIR__.'/../app/Domain/Commerce/Console',
+        __DIR__.'/../app/Domain/Engagement/Console',
+    ])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->api(append: [
             SecurityHeaders::class,
+            SetLocale::class,
         ]);
 
         $middleware->alias([
@@ -40,6 +52,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,
+            'feature' => RequireFeature::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

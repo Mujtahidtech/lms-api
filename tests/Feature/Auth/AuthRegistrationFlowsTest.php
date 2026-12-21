@@ -47,7 +47,7 @@ test('mujtahid admin register requires valid admin secret', function (): void {
         ->assertJsonStructure(['data' => ['token', 'user']]);
 });
 
-test('center registration starts pending and requires supervisor approval before login', function (): void {
+test('center registration starts pending with view-only login until supervisor approval', function (): void {
     $admin = createSupervisor();
 
     $register = $this->postJson('/api/v1/auth/center/register', [
@@ -66,12 +66,13 @@ test('center registration starts pending and requires supervisor approval before
         ->assertJsonPath('data.center.name', 'Al-Nour Center')
         ->assertJsonPath('data.center.owner.status', 'pending');
 
-    // Pending center cannot log in yet
+    // Pending center can log in, but only with view-only access
     $this->postJson('/api/v1/auth/login', [
         'login' => '01011112222',
         'password' => 'Password123!',
-    ])->assertForbidden()
-        ->assertJsonPath('error.code', 'ACCOUNT_PENDING_APPROVAL');
+    ])->assertOk()
+        ->assertJsonPath('data.user.status', 'pending')
+        ->assertJsonPath('data.user.access', 'view_only');
 
     $centerUserId = $register->json('data.center.user_id');
 
@@ -114,8 +115,8 @@ test('independent teacher registration requires approval and rejected accounts c
     $this->postJson('/api/v1/auth/login', [
         'login' => '01022223333',
         'password' => 'Password123!',
-    ])->assertForbidden()
-        ->assertJsonPath('error.code', 'ACCOUNT_PENDING_APPROVAL');
+    ])->assertOk()
+        ->assertJsonPath('data.user.access', 'view_only');
 
     // Reject flow
     asToken($admin['token'])

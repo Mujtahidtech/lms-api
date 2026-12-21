@@ -7,6 +7,7 @@ namespace App\Domain\Academics\Policies;
 use App\Domain\Academics\Models\Student;
 use App\Domain\Identity\Enums\UserRole;
 use App\Models\User;
+use App\Support\Access;
 
 final class StudentPolicy
 {
@@ -14,6 +15,10 @@ final class StudentPolicy
     {
         if ($actor->isSupervisor()) {
             return true;
+        }
+
+        if ($actor->role === UserRole::Assistant) {
+            return $actor->isActive() && Access::hasPermission($actor, 'students.manage');
         }
 
         return $actor->isActive()
@@ -28,6 +33,10 @@ final class StudentPolicy
 
         if (! $actor->isActive()) {
             return false;
+        }
+
+        if ($actor->role === UserRole::Assistant) {
+            return Access::canManageModel($actor, $student);
         }
 
         if ($actor->role === UserRole::Center) {

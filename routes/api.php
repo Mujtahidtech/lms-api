@@ -14,4 +14,11 @@ Route::prefix('v1')->group(function (): void {
     require app_path('Domain/Identity/Routes/api.php');
     require app_path('Domain/Tenancy/Routes/api.php');
     require app_path('Domain/Academics/Routes/api.php');
+    require app_path('Domain/Subscriptions/Routes/api.php');
+    require app_path('Domain/Team/Routes/api.php');
+    require app_path('Domain/Learning/Routes/api.php');
+    require app_path('Domain/Commerce/Routes/api.php');
+    require app_path('Domain/Assessments/Routes/api.php');
+    require app_path('Domain/Engagement/Routes/api.php');
+    require app_path('Domain/Chat/Routes/api.php');
 });

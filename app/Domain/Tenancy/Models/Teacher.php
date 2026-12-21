@@ -22,6 +22,9 @@ class Teacher extends Model
         'center_id',
         'is_independent',
         'subject',
+        'subject_en',
+        'student_device_limit',
+        'onboarding_completed_at',
         'grade_levels',
         'approx_students_count',
         'approved_by',
@@ -37,6 +40,8 @@ class Teacher extends Model
             'grade_levels' => 'array',
             'approx_students_count' => 'integer',
             'approved_at' => 'datetime',
+            'student_device_limit' => 'integer',
+            'onboarding_completed_at' => 'datetime',
         ];
     }
 
