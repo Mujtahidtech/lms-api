@@ -37,8 +37,8 @@ final class AssistantController
         $actor = $this->owner($request);
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'mobile' => ['required', 'string', 'min:10', 'max:20', 'regex:/^[0-9+]+$/', Rule::unique('users', 'mobile')],
-            'email' => ['nullable', 'email', 'max:255', Rule::unique('users', 'email')],
+            'mobile' => ['nullable', 'string', 'min:10', 'max:20', 'regex:/^[0-9+]+$/', Rule::unique('users', 'mobile')],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')],
             'password' => ['required', 'string', 'min:8'],
             'permissions' => ['required', 'array', 'min:1'],
             'permissions.*' => ['string', Rule::in(Access::ASSISTANT_PERMISSIONS)],
@@ -50,8 +50,8 @@ final class AssistantController
         $assistant = DB::transaction(function () use ($data, $actor, $roles, $centerId, $teacherId): Assistant {
             $user = User::create([
                 'name' => trim($data['name']),
-                'mobile' => trim($data['mobile']),
-                'email' => isset($data['email']) ? strtolower(trim($data['email'])) : null,
+                'mobile' => isset($data['mobile']) ? trim($data['mobile']) : null,
+                'email' => strtolower(trim($data['email'])),
                 'password' => $data['password'],
                 'role' => UserRole::Assistant,
                 'status' => AccountStatus::Active,

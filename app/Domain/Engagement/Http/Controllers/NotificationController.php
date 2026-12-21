@@ -117,4 +117,13 @@ final class NotificationController
 
         return ApiResponse::success(['push_token' => $token], [], 201);
     }
+
+    /** Stop push notifications to one device (e.g. on logout). */
+    public function removePushToken(Request $request): JsonResponse
+    {
+        $data = $request->validate(['token' => ['required', 'string', 'max:512']]);
+        $deleted = PushToken::query()->where('user_id', $request->user()->id)->where('token', $data['token'])->delete();
+
+        return ApiResponse::success(['deleted' => $deleted > 0]);
+    }
 }

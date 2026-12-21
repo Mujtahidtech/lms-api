@@ -85,8 +85,7 @@ final class CenterManagementController
 
         $data = $request->validate([
             'name' => ['sometimes', 'string', 'max:255'],
-            'subject_ar' => ['sometimes', 'string', 'max:120'],
-            'subject_en' => ['nullable', 'string', 'max:120'],
+            'subject' => ['sometimes', 'string', 'max:120'],
             'grade_levels' => ['nullable', 'array'],
             'grade_levels.*' => ['string', 'max:100'],
             'password' => ['sometimes', 'string', 'min:8'],
@@ -94,8 +93,7 @@ final class CenterManagementController
         ]);
 
         $teacher->update(array_filter([
-            'subject' => $data['subject_ar'] ?? null,
-            'subject_en' => $data['subject_en'] ?? null,
+            'subject' => $data['subject'] ?? null,
             'grade_levels' => $data['grade_levels'] ?? null,
         ], fn ($v) => $v !== null));
         $teacher->user->update(array_intersect_key($data, array_flip(['name', 'password', 'status'])));

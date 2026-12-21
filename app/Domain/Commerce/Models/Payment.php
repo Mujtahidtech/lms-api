@@ -16,12 +16,12 @@ class Payment extends Model
     use HasUlids;
 
     /** @var list<string> */
-    protected $fillable = ['number', 'center_id', 'teacher_id', 'student_id', 'course_id', 'amount_cents', 'discount_cents', 'method', 'status', 'received_by', 'notes', 'paid_at'];
+    protected $fillable = ['number', 'center_id', 'teacher_id', 'student_id', 'course_id', 'amount_cents', 'discount_cents', 'method', 'status', 'received_by', 'notes', 'paid_at', 'voided_at', 'voided_by', 'void_reason'];
 
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['amount_cents' => 'integer', 'discount_cents' => 'integer', 'paid_at' => 'datetime'];
+        return ['amount_cents' => 'integer', 'discount_cents' => 'integer', 'paid_at' => 'datetime', 'voided_at' => 'datetime'];
     }
 
     /** @return BelongsTo<Course, $this> */

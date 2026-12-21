@@ -36,13 +36,13 @@ class DemoSeeder extends Seeder
         $supervisor = $supervisors->execute(['name' => 'Demo Supervisor', 'email' => 'supervisor@mujtahid.local', 'password' => $password])['user'];
 
         $teacher = $teachers->execute([
-            'name' => 'Demo Teacher', 'mobile' => '01000000001', 'password' => $password, 'subject' => 'رياضيات', 'subject_en' => 'Mathematics',
+            'name' => 'Demo Teacher', 'email' => 'teacher@mujtahid.local', 'mobile' => '01000000001', 'password' => $password, 'subject' => 'رياضيات',
         ]);
         $review->approve($supervisor, $teacher->user);
         $subscriptions->grant($teacher->refresh(), Plan::query()->where('name_en', 'Pro')->firstOrFail(), '1m', null, $supervisor);
 
         $teacherUser = $teacher->user->refresh();
-        $lines = ["supervisor@mujtahid.local / {$password}", "teacher 01000000001 / {$password}"];
+        $lines = ["supervisor@mujtahid.local / {$password}", "teacher@mujtahid.local / {$password}"];
 
         foreach (['Demo Student One', 'Demo Student Two'] as $name) {
             $created = $students->execute($teacherUser, ['name' => $name, 'parent_mobile' => '01100000001', 'sibling_group_code' => 'DEMO-FAM']);

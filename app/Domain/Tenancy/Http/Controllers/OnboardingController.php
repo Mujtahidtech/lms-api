@@ -19,10 +19,8 @@ final class OnboardingController
         abort_unless($user->role === UserRole::Center && $user->center, 403, 'Only center owners can complete center onboarding.');
 
         $data = $request->validate([
-            'name_ar' => ['required', 'string', 'max:255'],
-            'name_en' => ['nullable', 'string', 'max:255'],
-            'address_ar' => ['nullable', 'string', 'max:255'],
-            'address_en' => ['nullable', 'string', 'max:255'],
+            'name' => ['sometimes', 'string', 'max:255'],
+            'address' => ['nullable', 'string', 'max:255'],
             'governorate' => ['nullable', 'string', 'max:100'],
             'approx_teachers_count' => ['nullable', 'integer', 'min:0', 'max:100000'],
             'grade_levels' => ['nullable', 'array'],
@@ -32,10 +30,8 @@ final class OnboardingController
         ]);
 
         $user->center->update(array_filter([
-            'name' => $data['name_ar'],
-            'name_en' => $data['name_en'] ?? null,
-            'address' => $data['address_ar'] ?? null,
-            'address_en' => $data['address_en'] ?? null,
+            'name' => $data['name'] ?? null,
+            'address' => $data['address'] ?? null,
             'approx_teachers_count' => $data['approx_teachers_count'] ?? null,
             'grade_levels' => $data['grade_levels'] ?? null,
             'student_device_limit' => $data['student_device_limit'] ?? null,
@@ -56,8 +52,7 @@ final class OnboardingController
         abort_unless($user->role === UserRole::Teacher && $user->teacher, 403, 'Only teachers can complete teacher onboarding.');
 
         $data = $request->validate([
-            'subject_ar' => ['required', 'string', 'max:120'],
-            'subject_en' => ['nullable', 'string', 'max:120'],
+            'subject' => ['sometimes', 'string', 'max:120'],
             'grade_levels' => ['nullable', 'array'],
             'grade_levels.*' => ['string', 'max:100'],
             'governorate' => ['nullable', 'string', 'max:100'],
@@ -67,8 +62,7 @@ final class OnboardingController
         ]);
 
         $user->teacher->update(array_filter([
-            'subject' => $data['subject_ar'],
-            'subject_en' => $data['subject_en'] ?? null,
+            'subject' => $data['subject'] ?? null,
             'grade_levels' => $data['grade_levels'] ?? null,
             'approx_students_count' => $data['approx_students_count'] ?? null,
             'student_device_limit' => $data['student_device_limit'] ?? null,

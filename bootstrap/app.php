@@ -7,22 +7,15 @@ use App\Domain\Identity\Http\Middleware\EnsureAdminSecret;
 use App\Domain\Subscriptions\Http\Middleware\RequireFeature;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
-use App\Support\ApiResponse;
-use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Auth\AuthenticationException;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
+use App\Support\ApiExceptionRenderer;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
-use Spatie\Permission\Exceptions\UnauthorizedException;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 use Spatie\Permission\Middleware\RoleMiddleware;
 use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
-use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -65,30 +58,9 @@ return Application::configure(basePath: dirname(__DIR__))
                 return null;
             }
 
-            if ($e instanceof ValidationException) {
-                return ApiResponse::error('VALIDATION_ERROR', 'The given data was invalid.', $e->errors(), 422);
-            }
+            // Errors can happen before the locale middleware runs (e.g. unknown routes), so pick the language here too.
+            $locale = SetLocale::apply($request);
 
-            if ($e instanceof AuthenticationException) {
-                return ApiResponse::error('UNAUTHENTICATED', 'Unauthenticated.', [], 401);
-            }
-
-            if ($e instanceof AuthorizationException || $e instanceof AccessDeniedHttpException || $e instanceof UnauthorizedException) {
-                return ApiResponse::error('FORBIDDEN', $e->getMessage() ?: 'This action is unauthorized.', [], 403);
-            }
-
-            if ($e instanceof ModelNotFoundException || $e instanceof NotFoundHttpException) {
-                return ApiResponse::error('NOT_FOUND', 'Resource not found.', [], 404);
-            }
-
-            if ($e instanceof HttpExceptionInterface) {
-                $status = $e->getStatusCode();
-
-                return ApiResponse::error('HTTP_'.$status, $e->getMessage() ?: 'Request failed.', [], $status);
-            }
-
-            $message = config('app.debug') ? $e->getMessage() : 'Server error.';
-
-            return ApiResponse::error('SERVER_ERROR', $message, [], 500);
+            return tap(ApiExceptionRenderer::render($e), fn (JsonResponse $response) => $response->headers->set('Content-Language', $locale));
         });
     })->create();

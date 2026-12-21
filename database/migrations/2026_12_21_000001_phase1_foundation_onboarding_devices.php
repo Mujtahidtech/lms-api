@@ -15,15 +15,12 @@ return new class extends Migration
         });
 
         Schema::table('centers', function (Blueprint $table): void {
-            $table->string('name_en')->nullable()->after('name');
-            $table->string('address_en')->nullable()->after('address');
             $table->json('grade_levels')->nullable();
             $table->unsignedTinyInteger('student_device_limit')->default(1);
             $table->timestamp('onboarding_completed_at')->nullable();
         });
 
         Schema::table('teachers', function (Blueprint $table): void {
-            $table->string('subject_en', 120)->nullable()->after('subject');
             $table->unsignedTinyInteger('student_device_limit')->default(1);
             $table->timestamp('onboarding_completed_at')->nullable();
         });
@@ -47,11 +44,11 @@ return new class extends Migration
         Schema::dropIfExists('user_devices');
 
         Schema::table('teachers', function (Blueprint $table): void {
-            $table->dropColumn(['subject_en', 'student_device_limit', 'onboarding_completed_at']);
+            $table->dropColumn(['student_device_limit', 'onboarding_completed_at']);
         });
 
         Schema::table('centers', function (Blueprint $table): void {
-            $table->dropColumn(['name_en', 'address_en', 'grade_levels', 'student_device_limit', 'onboarding_completed_at']);
+            $table->dropColumn(['grade_levels', 'student_device_limit', 'onboarding_completed_at']);
         });
 
         Schema::table('users', function (Blueprint $table): void {

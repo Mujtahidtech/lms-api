@@ -9,6 +9,7 @@ use App\Domain\Team\Models\Group;
 use App\Domain\Tenancy\Models\Center;
 use App\Domain\Tenancy\Models\Teacher;
 use App\Models\User;
+use App\Support\Concerns\HidesWhenUserDeleted;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,7 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Student extends Model
 {
-    use HasUlids;
+    use HasUlids, HidesWhenUserDeleted;
 
     /** @var list<string> */
     protected $fillable = [

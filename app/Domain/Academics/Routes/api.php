@@ -17,5 +17,8 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {
     Route::put('students/{student}', [StudentManagementController::class, 'update']);
     Route::delete('students/{student}', [StudentManagementController::class, 'destroy']);
     Route::post('students/{student}/reset-password', [StudentManagementController::class, 'resetPassword']);
+    Route::get('guardians', [GuardianController::class, 'index']);
     Route::post('guardians', [GuardianController::class, 'store']);
+    Route::delete('guardians/{guardian}', [GuardianController::class, 'destroy']);
+    Route::delete('guardians/{guardian}/students/{student}', [GuardianController::class, 'detachStudent']);
 });

@@ -88,20 +88,20 @@ function lmsWorld(array $features = []): array
     ])->assertCreated()->json('data.plan.id');
 
     $indep = test()->postJson('/api/v1/auth/teacher/register', [
-        'name' => 'Indep Teacher', 'mobile' => '01000000001', 'password' => 'Password123!', 'subject' => 'Math',
+        'name' => 'Indep Teacher', 'email' => 'indep@lms.test', 'mobile' => '01000000001', 'password' => 'Password123!', 'subject' => 'Math',
     ])->assertCreated();
     asToken($sup)->postJson('/api/v1/admin/accounts/'.$indep->json('data.teacher.user_id').'/approve', ['plan_id' => $planId, 'price_key' => '1m'])->assertOk();
-    $teacherToken = lmsLogin('01000000001');
+    $teacherToken = lmsLogin('indep@lms.test');
 
     $center = test()->postJson('/api/v1/auth/center/register', [
-        'name' => 'Center Owner', 'mobile' => '01000000002', 'password' => 'Password123!', 'center_name' => 'Center A',
+        'name' => 'Center A', 'email' => 'center@lms.test', 'mobile' => '01000000002', 'password' => 'Password123!',
     ])->assertCreated();
     asToken($sup)->postJson('/api/v1/admin/accounts/'.$center->json('data.center.user_id').'/approve', ['plan_id' => $planId, 'trial_days' => 14])->assertOk();
-    $centerToken = lmsLogin('01000000002');
+    $centerToken = lmsLogin('center@lms.test');
     $centerId = $center->json('data.center.id');
 
     $ct = asToken($centerToken)->postJson("/api/v1/centers/{$centerId}/teachers", [
-        'name' => 'Center Teacher', 'mobile' => '01000000003', 'password' => 'Password123!', 'subject_ar' => 'فيزياء',
+        'name' => 'Center Teacher', 'email' => 'ct@lms.test', 'mobile' => '01000000003', 'password' => 'Password123!', 'subject' => 'فيزياء',
     ])->assertCreated();
 
     $s1 = asToken($teacherToken)->postJson('/api/v1/students', ['name' => 'Student One', 'parent_mobile' => '01100000001', 'sibling_group_code' => 'FAM1'])->assertCreated();
@@ -116,7 +116,7 @@ function lmsWorld(array $features = []): array
         'centerToken' => $centerToken,
         'centerId' => $centerId,
         'centerTeacherId' => $ct->json('data.teacher.id'),
-        'centerTeacherToken' => lmsLogin('01000000003'),
+        'centerTeacherToken' => lmsLogin('ct@lms.test'),
         's1' => ['id' => $s1->json('data.student.id'), 'user_id' => $s1->json('data.student.user_id'), 'slug' => $s1->json('data.credentials.slug'), 'password' => $s1->json('data.credentials.password')],
         's2' => ['id' => $s2->json('data.student.id'), 'user_id' => $s2->json('data.student.user_id'), 'slug' => $s2->json('data.credentials.slug'), 'password' => $s2->json('data.credentials.password')],
     ];
@@ -126,7 +126,7 @@ function lmsLogin(string $login, string $password = 'Password123!', ?string $dev
 {
     app('auth')->forgetGuards();
 
-    return test()->withToken('')->postJson('/api/v1/auth/login', array_filter(['login' => $login, 'password' => $password, 'device_id' => $device]))
+    return test()->withToken('')->postJson('/api/v1/auth/login', array_filter([(str_contains($login, '@') ? 'email' : 'login') => $login, 'password' => $password, 'device_id' => $device]))
         ->assertOk()->json('data.token');
 }
 
@@ -181,7 +181,7 @@ function unitSupervisor(): User
 function unitTeacher(Plan|false|null $plan = null, ?string $mobile = null): Teacher
 {
     $teacher = app(RegisterIndependentTeacherAction::class)->execute([
-        'name' => 'Teacher', 'mobile' => $mobile ?? '010'.random_int(10000000, 99999999), 'password' => 'Password123!', 'subject' => 'Math',
+        'name' => 'Teacher', 'email' => 't'.Str::lower(Str::random(8)).'@lms.test', 'mobile' => $mobile ?? '010'.random_int(10000000, 99999999), 'password' => 'Password123!', 'subject' => 'Math',
     ]);
     $supervisor = unitSupervisor();
     app(ReviewPendingAccountAction::class)->approve($supervisor, $teacher->user);

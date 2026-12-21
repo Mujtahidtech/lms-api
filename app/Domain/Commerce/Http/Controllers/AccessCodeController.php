@@ -115,6 +115,29 @@ final class AccessCodeController
         return ApiResponse::success(['code' => $code->fresh()]);
     }
 
+    public function enable(Request $request, AccessCode $code): JsonResponse
+    {
+        Access::authorize($request->user(), $code, 'codes.manage');
+        abort_if($code->used_count >= $code->max_uses, 409, 'This code was already used up.');
+        $code->update(['status' => 'active']);
+
+        return ApiResponse::success(['code' => $code->fresh()]);
+    }
+
+    /** Delete a code nobody has redeemed yet; a redeemed code can only be disabled so its history stays. */
+    public function destroy(Request $request, AccessCode $code): JsonResponse
+    {
+        Access::authorize($request->user(), $code, 'codes.manage');
+        abort_if(
+            DB::table('access_code_redemptions')->where('access_code_id', $code->id)->exists(),
+            409,
+            'This code was already redeemed, so it can only be disabled.',
+        );
+        $code->delete();
+
+        return ApiResponse::success(['deleted' => true]);
+    }
+
     public function redeem(Request $request, EnrollmentService $enrollments, WalletService $wallet): JsonResponse
     {
         $user = $request->user();

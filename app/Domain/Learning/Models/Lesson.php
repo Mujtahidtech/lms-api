@@ -18,12 +18,12 @@ class Lesson extends Model
     protected array $bilingual = ['title', 'content'];
 
     /** @var list<string> */
-    protected $fillable = ['course_id', 'unit_id', 'chapter_id', 'title_ar', 'title_en', 'type', 'content_ar', 'content_en', 'available_at', 'is_free_preview', 'sort'];
+    protected $fillable = ['course_id', 'unit_id', 'chapter_id', 'title_ar', 'title_en', 'type', 'content_ar', 'content_en', 'available_at', 'is_free_preview', 'sort', 'is_active'];
 
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['available_at' => 'datetime', 'is_free_preview' => 'boolean', 'sort' => 'integer'];
+        return ['is_active' => 'boolean', 'available_at' => 'datetime', 'is_free_preview' => 'boolean', 'sort' => 'integer'];
     }
 
     /** @return BelongsTo<Course, $this> */

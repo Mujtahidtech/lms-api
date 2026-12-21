@@ -109,6 +109,14 @@ final class ConversationController
     public function send(Request $request, Conversation $conversation): JsonResponse
     {
         $this->authorizeAccess($request, $conversation);
+        // A switched-off group keeps its history, but only staff can still post in its chat.
+        abort_if(
+            $conversation->group_id !== null
+                && Group::query()->whereKey($conversation->group_id)->where('is_active', false)->exists()
+                && ! $this->chat->isModerator($request->user(), $conversation),
+            403,
+            'This group is turned off for now.',
+        );
         $maxKb = config('lms.uploads.max_video_kb');
 
         $data = $request->validate([
@@ -185,6 +193,26 @@ final class ConversationController
         ]);
 
         return ApiResponse::success(['participant' => $participant->fresh()]);
+    }
+
+    /** Delete a whole conversation with its messages and files (owner teacher/center or supervisor). */
+    public function destroy(Request $request, Conversation $conversation): JsonResponse
+    {
+        $user = $request->user();
+        abort_unless(
+            $user->role !== UserRole::Assistant && $this->chat->isModerator($user, $conversation),
+            403,
+            'This action is unauthorized.',
+        );
+
+        $paths = MessageAttachment::query()
+            ->whereIn('message_id', Message::withTrashed()->select('id')->where('conversation_id', $conversation->id))
+            ->pluck('file_path')
+            ->all();
+        Storage::disk(config('lms.uploads.disk'))->delete($paths);
+        $conversation->delete();
+
+        return ApiResponse::success(['deleted' => true]);
     }
 
     public function unreadCount(Request $request): JsonResponse

@@ -87,7 +87,55 @@ final class BillingController
         return ApiResponse::success(['enrollment' => $this->enrollments->cancel($enrollment)]);
     }
 
+    /** Turn a cancelled enrollment back on. */
+    public function activate(Request $request, Enrollment $enrollment): JsonResponse
+    {
+        $user = $request->user();
+        Access::authorize($user, $enrollment->course, 'students.manage');
+        abort_if(
+            $enrollment->payment_id !== null && Payment::query()->whereKey($enrollment->payment_id)->where('status', 'voided')->exists(),
+            409,
+            'The payment for this enrollment was voided.',
+        );
+        $enrollment->update(['status' => 'active']);
+        Audit::log($user, 'enrollment.activated', $enrollment);
+
+        return ApiResponse::success(['enrollment' => $enrollment->fresh()]);
+    }
+
     // ---------- Payments ----------
+
+    /**
+     * Void a payment instead of deleting it: the row stays for accounting with status "voided",
+     * the enrollment it paid for is cancelled and a wallet payment goes back to the student's wallet.
+     */
+    public function voidPayment(Request $request, Payment $payment): JsonResponse
+    {
+        $user = $request->user();
+        Access::authorize($user, $payment, 'payments.collect');
+        $data = $request->validate(['reason' => ['nullable', 'string', 'max:255']]);
+        abort_if($payment->status === 'voided', 409, 'This payment is already voided.');
+
+        DB::transaction(function () use ($payment, $user, $data): void {
+            $payment->update([
+                'status' => 'voided',
+                'voided_at' => now(),
+                'voided_by' => $user->id,
+                'void_reason' => $data['reason'] ?? null,
+            ]);
+            Enrollment::query()->where('payment_id', $payment->id)->update(['status' => 'cancelled']);
+
+            if ($payment->method === 'wallet' && $payment->amount_cents > 0 && $payment->student) {
+                $this->wallet->credit($payment->student, $payment->amount_cents, 'payment_void', $payment->id, $user, $data['reason'] ?? null);
+            }
+        });
+        Audit::log($user, 'payment.voided', $payment, ['amount_cents' => $payment->amount_cents]);
+
+        return ApiResponse::success([
+            'payment' => $payment->fresh(),
+            'refunded_to_wallet_cents' => $payment->method === 'wallet' ? $payment->amount_cents : 0,
+        ]);
+    }
 
     public function quote(Request $request, Course $course): JsonResponse
     {

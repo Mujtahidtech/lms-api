@@ -14,6 +14,7 @@ use App\Domain\Tenancy\Http\Requests\ListUsersRequest;
 use App\Domain\Tenancy\Http\Requests\RejectAccountRequest;
 use App\Models\User;
 use App\Support\ApiResponse;
+use App\Support\Audit;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -88,7 +89,7 @@ final class AdminAccountsController
 
     public function users(ListUsersRequest $request): JsonResponse
     {
-        /** @var array{role?: ?string, status?: ?string, search?: ?string, per_page?: ?int} $validated */
+        /** @var array{role?: ?string, status?: ?string, trashed?: ?string, search?: ?string, per_page?: ?int} $validated */
         $validated = $request->validated();
         $perPage = $validated['per_page'] ?? 20;
 
@@ -103,6 +104,13 @@ final class AdminAccountsController
         if (! empty($validated['status'])) {
             $query->where('status', $validated['status']);
         }
+
+        // trashed=only lists deleted accounts, trashed=with lists both.
+        match ($validated['trashed'] ?? null) {
+            'only' => $query->onlyTrashed(),
+            'with' => $query->withTrashed(),
+            default => null,
+        };
 
         if (! empty($validated['search'])) {
             $term = trim($validated['search']);
@@ -123,5 +131,51 @@ final class AdminAccountsController
             'current_page' => $users->currentPage(),
             'last_page' => $users->lastPage(),
         ]);
+    }
+
+    /** Temporarily stop an account: it can no longer sign in and its sessions end at once. */
+    public function suspend(Request $request, User $user): JsonResponse
+    {
+        $this->guardTarget($request->user(), $user);
+        $user->update(['status' => AccountStatus::Suspended]);
+        $user->tokens()->delete();
+        Audit::log($request->user(), 'account.suspended', $user);
+
+        return ApiResponse::success(['user' => UserResource::make($user->fresh())]);
+    }
+
+    /** Re-open a suspended (or rejected) account. */
+    public function activate(Request $request, User $user): JsonResponse
+    {
+        $this->guardTarget($request->user(), $user);
+        $user->update(['status' => AccountStatus::Active]);
+        Audit::log($request->user(), 'account.activated', $user);
+
+        return ApiResponse::success(['user' => UserResource::make($user->fresh())]);
+    }
+
+    /** Soft-delete an account: it is locked out immediately and can be restored later. */
+    public function destroy(Request $request, User $user): JsonResponse
+    {
+        $this->guardTarget($request->user(), $user);
+        $user->tokens()->delete();
+        $user->delete();
+        Audit::log($request->user(), 'account.deleted', $user);
+
+        return ApiResponse::success(['deleted' => true, 'user_id' => $user->id, 'restorable' => true]);
+    }
+
+    public function restore(Request $request, User $user): JsonResponse
+    {
+        abort_unless($user->trashed(), 409, 'This account is not deleted.');
+        $user->restore();
+        Audit::log($request->user(), 'account.restored', $user);
+
+        return ApiResponse::success(['user' => UserResource::make($user->fresh())]);
+    }
+
+    private function guardTarget(User $actor, User $target): void
+    {
+        abort_if($actor->is($target), 409, 'You cannot change your own account this way.');
     }
 }

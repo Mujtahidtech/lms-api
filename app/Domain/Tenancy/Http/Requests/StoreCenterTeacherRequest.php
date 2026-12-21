@@ -9,13 +9,6 @@ use Illuminate\Validation\Rule;
 
 final class StoreCenterTeacherRequest extends FormRequest
 {
-    protected function prepareForValidation(): void
-    {
-        if (! $this->filled('subject') && $this->filled('subject_ar')) {
-            $this->merge(['subject' => $this->input('subject_ar')]);
-        }
-    }
-
     public function authorize(): bool
     {
         return true;
@@ -26,12 +19,11 @@ final class StoreCenterTeacherRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'mobile' => ['required', 'string', 'min:10', 'max:20', 'regex:/^[0-9+]+$/', Rule::unique('users', 'mobile')],
-            'email' => ['nullable', 'email', 'max:255', Rule::unique('users', 'email')],
+            'mobile' => ['nullable', 'string', 'min:10', 'max:20', 'regex:/^[0-9+]+$/', Rule::unique('users', 'mobile')],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')],
             'password' => ['required', 'string', 'min:8'],
             'governorate' => ['nullable', 'string', 'max:100'],
-            'subject' => ['required', 'string', 'max:120'],
-            'subject_en' => ['nullable', 'string', 'max:120'],
+            'subject' => ['nullable', 'string', 'max:120'],
             'grade_levels' => ['nullable', 'array'],
             'grade_levels.*' => ['string', 'max:50'],
         ];

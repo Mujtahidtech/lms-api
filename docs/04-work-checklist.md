@@ -52,4 +52,33 @@ Status of the Mujtahid LMS v2 backend on 2026-12-21. `[x]` = done and checked, `
 - [ ] Confirm the live video provider. Jitsi is the current default.
 - [ ] Use Redis (or another non-database cache) in production. With the database cache store, a rate-limit window that has just expired can miss one hit.
 - [ ] In the Postman Runner, set a delay of about 4000 ms: login and sign-up allow 15 calls a minute per IP.
-- [ ] Nothing is committed yet.
+
+## 6. Round 2: Arabic/English errors, delete or stop anything, simpler sign-up
+
+### Sign-up, login and names
+- [x] Center and private-teacher sign-up need only `name`, `email`, `password`. Mobile, address, subject and the rest are optional.
+- [x] Users of every role have one `name`. The center profile has one `name` and `address`, the teacher profile one `subject` (no `_ar`/`_en`). Course and lesson content keeps `_ar`/`_en`.
+- [x] Supervisor, center, teacher and assistant log in with `email` + `password`. Students and guardians still use `login` (code or mobile).
+- [x] Center teachers and assistants are created with an email (mobile optional).
+
+### Error language
+- [x] `lang/ar/validation.php`: Arabic text for every validation rule, plus Arabic field names (e.g. "حقل البريد الإلكتروني مطلوب.").
+- [x] `lang/ar.json`: Arabic for every error message in the code (109 messages).
+- [x] One place translates every error (`ApiResponse::error` and `App\Support\ApiExceptionRenderer`): Arabic by default, English with `Accept-Language: en`. `error.code` never changes.
+- [x] Messages that contain values use placeholders, e.g. "باقتك لا تشمل هذه الميزة (has_live)."
+- [x] 404 for unknown routes, 405 and 429 are translated too. 429 also returns `retry_after`.
+- [x] Guard test: the build fails if an English error message in the code has no Arabic translation.
+
+### Delete or stop anything
+- [x] Accounts (supervisor): `POST admin/accounts/{id}/suspend`, `/activate`, `DELETE admin/accounts/{id}` (soft delete: locked out at once, tokens revoked), `POST admin/accounts/{id}/restore`, `GET users?trashed=only|with`.
+- [x] On/off switch: `POST /{type}/{id}/disable` and `/enable` for plans, groups, units, chapters, lessons, question-banks, assignments and assistants. Switched-off content is hidden from students and kept for the owner.
+- [x] New deletes: attendance record (and edit), guardian (list, unlink from a student, delete), conversation, exam attempt (student can retake), assignment submission (student can resubmit), unused access code (a redeemed one returns 409, disable it instead), push token.
+- [x] Access codes: `enable` added next to `disable`. Enrollments: `activate` added next to `cancel`.
+- [x] Payments: `POST payments/{id}/void` keeps the row (status `voided`), cancels the enrollment it paid for and refunds a wallet payment.
+- [x] Delete plan is now in Postman folder 01 (create a plan, delete it, then 404).
+
+### Checks
+- [x] 146 Pest tests pass (22 new). Larastan level 5 clean. Pint clean.
+- [x] Postman: 313 requests in 19 folders, recorded run on a fresh database **313/313 passed**. Every request has its saved example. Default examples are in Arabic; folder 15 adds English versions of the main errors.
+- [x] New migration `2026_12_21_000009_soft_delete_accounts_and_toggles.php`. The phase-1 migration no longer adds `name_en`, `address_en` and `subject_en`. On an existing local database `php artisan migrate` is enough (the old columns stay unused); `php artisan migrate:fresh --seed` gives a clean schema but wipes the data.
+- [ ] Nothing from this round is committed yet.

@@ -18,15 +18,15 @@ final class RegisterIndependentTeacherAction
     /**
      * Register a standalone independent teacher in pending status awaiting supervisor approval.
      *
-     * @param  array{name: string, mobile: string, email?: ?string, password: string, governorate?: ?string, subject: string, subject_en?: ?string, grade_levels?: ?list<string>, approx_students_count?: ?int}  $data
+     * @param  array{name: string, email: string, mobile?: ?string, password: string, governorate?: ?string, subject?: ?string, grade_levels?: ?list<string>, approx_students_count?: ?int}  $data
      */
     public function execute(array $data): Teacher
     {
         return DB::transaction(function () use ($data): Teacher {
             $user = User::create([
                 'name' => trim($data['name']),
-                'mobile' => trim($data['mobile']),
-                'email' => isset($data['email']) && $data['email'] !== '' ? strtolower(trim($data['email'])) : null,
+                'mobile' => isset($data['mobile']) && $data['mobile'] !== '' ? trim($data['mobile']) : null,
+                'email' => strtolower(trim($data['email'])),
                 'password' => $data['password'],
                 'governorate' => $data['governorate'] ?? null,
                 'role' => UserRole::Teacher,
@@ -39,8 +39,7 @@ final class RegisterIndependentTeacherAction
                 'user_id' => $user->id,
                 'center_id' => null,
                 'is_independent' => true,
-                'subject' => trim($data['subject']),
-                'subject_en' => $data['subject_en'] ?? null,
+                'subject' => isset($data['subject']) ? trim($data['subject']) : null,
                 'grade_levels' => $data['grade_levels'] ?? [],
                 'approx_students_count' => $data['approx_students_count'] ?? null,
             ]);

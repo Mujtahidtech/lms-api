@@ -13,6 +13,7 @@ use App\Domain\Learning\Models\LessonProgress;
 use App\Models\User;
 use App\Support\Access;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\DB;
 
 final class CourseAccess
@@ -95,12 +96,16 @@ final class CourseAccess
             return ['allowed' => false, 'code' => 'FORBIDDEN', 'message' => 'You cannot access this lesson.'];
         }
 
+        if (! $this->isLessonActive($lesson)) {
+            return ['allowed' => false, 'code' => 'CONTENT_DISABLED', 'message' => 'This lesson is turned off for now.'];
+        }
+
         if (! $lesson->is_free_preview && $course->pricing_type !== 'free' && ! $this->isEnrolled($course, $student)) {
             return ['allowed' => false, 'code' => 'NOT_ENROLLED', 'message' => 'Enroll in this course to open the lesson.'];
         }
 
         if ($lesson->available_at !== null && $lesson->available_at->isFuture()) {
-            return ['allowed' => false, 'code' => 'NOT_AVAILABLE_YET', 'message' => 'This lesson opens at '.$lesson->available_at->toISOString().'.'];
+            return ['allowed' => false, 'code' => 'NOT_AVAILABLE_YET', 'message' => __('This lesson opens at :time.', ['time' => $lesson->available_at->toISOString()])];
         }
 
         if ($course->sequential_lock && ! $lesson->is_free_preview) {
@@ -118,12 +123,20 @@ final class CourseAccess
         return ['allowed' => true];
     }
 
-    /** @return list<string> */
+    /** A lesson is visible to students only while it, its unit and its chapter (if any) are switched on. */
+    public function isLessonActive(Lesson $lesson): bool
+    {
+        return $this->activeLessonsQuery()->where('lessons.id', $lesson->id)->exists();
+    }
+
+    /**
+     * Ordered ids of the lessons students can see (switched-off lessons, units and chapters are skipped).
+     *
+     * @return list<string>
+     */
     public function orderedLessonIds(Course $course): array
     {
-        return DB::table('lessons')
-            ->join('units', 'units.id', '=', 'lessons.unit_id')
-            ->leftJoin('chapters', 'chapters.id', '=', 'lessons.chapter_id')
+        return $this->activeLessonsQuery()
             ->where('lessons.course_id', $course->id)
             ->orderBy('units.sort')
             ->orderByRaw('COALESCE(chapters.sort, -1)')
@@ -146,11 +159,23 @@ final class CourseAccess
 
     public function progressPercent(Student $student, Course $course): int
     {
-        $total = Lesson::query()->where('course_id', $course->id)->count();
-        if ($total === 0) {
+        $active = $this->orderedLessonIds($course);
+        if ($active === []) {
             return 0;
         }
 
-        return (int) round(count($this->completedLessonIds($student, $course)) * 100 / $total);
+        $done = array_intersect($active, $this->completedLessonIds($student, $course));
+
+        return (int) round(count($done) * 100 / count($active));
+    }
+
+    private function activeLessonsQuery(): QueryBuilder
+    {
+        return DB::table('lessons')
+            ->join('units', 'units.id', '=', 'lessons.unit_id')
+            ->leftJoin('chapters', 'chapters.id', '=', 'lessons.chapter_id')
+            ->where('lessons.is_active', true)
+            ->where('units.is_active', true)
+            ->where(fn ($q) => $q->whereNull('lessons.chapter_id')->orWhere('chapters.is_active', true));
     }
 }

@@ -30,7 +30,8 @@ final class ApiResponse
     }
 
     /**
-     * Unified error response envelope.
+     * Unified error response envelope. The message is translated to the request language
+     * (lang/ar.json for Arabic; English text is the key, so English needs no file).
      *
      * @param  array<string, mixed>  $errors
      */
@@ -38,7 +39,7 @@ final class ApiResponse
     {
         $error = [
             'code' => $code,
-            'message' => $message,
+            'message' => __($message),
         ];
 
         if ($errors !== []) {

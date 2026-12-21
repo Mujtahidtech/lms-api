@@ -17,7 +17,7 @@ final class TeacherAuthController
         RegisterIndependentTeacherRequest $request,
         RegisterIndependentTeacherAction $action,
     ): JsonResponse {
-        /** @var array{name: string, mobile: string, email?: ?string, password: string, governorate?: ?string, subject: string, grade_levels?: ?list<string>, approx_students_count?: ?int} $validated */
+        /** @var array{name: string, email: string, mobile?: ?string, password: string, governorate?: ?string, subject?: ?string, grade_levels?: ?list<string>, approx_students_count?: ?int} $validated */
         $validated = $request->validated();
         $teacher = $action->execute($validated);
 

@@ -6,7 +6,7 @@ use Illuminate\Testing\TestResponse;
 function registerPendingTeacher(): TestResponse
 {
     return test()->postJson('/api/v1/auth/teacher/register', [
-        'name' => 'Pending Teacher', 'mobile' => '01055556666', 'password' => 'Password123!', 'subject' => 'Math',
+        'name' => 'Pending Teacher', 'mobile' => '01055556666', 'email' => 'u01055556666@lms.test', 'password' => 'Password123!', 'subject' => 'Math',
     ])->assertCreated();
 }
 
@@ -46,7 +46,7 @@ test('a pending account can read but every write is refused', function (): void 
     }
 
     // Onboarding stays open so the owner can complete the profile while waiting.
-    asToken($token)->putJson('/api/v1/onboarding/teacher', ['subject_ar' => 'رياضيات', 'subject_en' => 'Mathematics'])->assertOk();
+    asToken($token)->putJson('/api/v1/onboarding/teacher', ['subject' => 'رياضيات'])->assertOk();
 });
 
 test('approval turns the same token into full access; rejection blocks it', function (): void {
@@ -61,11 +61,11 @@ test('approval turns the same token into full access; rejection blocks it', func
     asToken($token)->postJson('/api/v1/courses', ['title_ar' => 'x', 'pricing_type' => 'free'])->assertCreated();
 
     $other = test()->postJson('/api/v1/auth/center/register', [
-        'name' => 'Owner', 'mobile' => '01055557777', 'password' => 'Password123!', 'center_name' => 'C',
+        'name' => 'Owner', 'mobile' => '01055557777', 'email' => 'u01055557777@lms.test', 'password' => 'Password123!',
     ])->assertCreated();
     asToken($admin['token'])->postJson('/api/v1/admin/accounts/'.$other->json('data.center.user_id').'/reject', ['reason' => 'x'])->assertOk();
     app('auth')->forgetGuards();
 
     asToken($other->json('data.token'))->getJson('/api/v1/courses')->assertForbidden()->assertJsonPath('error.code', 'ACCOUNT_REJECTED');
-    $this->postJson('/api/v1/auth/login', ['login' => '01055557777', 'password' => 'Password123!'])->assertForbidden()->assertJsonPath('error.code', 'ACCOUNT_REJECTED');
+    $this->postJson('/api/v1/auth/login', ['email' => 'u01055557777@lms.test', 'password' => 'Password123!'])->assertForbidden()->assertJsonPath('error.code', 'ACCOUNT_REJECTED');
 });

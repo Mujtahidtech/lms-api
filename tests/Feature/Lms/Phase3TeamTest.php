@@ -8,7 +8,7 @@ test('assistants act within their permissions and their actions are logged', fun
     $w = lmsWorld();
 
     $assistant = asToken($w['teacherToken'])->postJson('/api/v1/assistants', [
-        'name' => 'Assistant', 'mobile' => '01200000001', 'password' => 'Password123!', 'permissions' => ['groups.manage', 'attendance.take'],
+        'name' => 'Assistant', 'mobile' => '01200000001', 'email' => 'u01200000001@lms.test', 'password' => 'Password123!', 'permissions' => ['groups.manage', 'attendance.take'],
     ])->assertCreated();
     $aToken = lmsLogin('01200000001');
 
@@ -32,7 +32,7 @@ test('assistants act within their permissions and their actions are logged', fun
 
     // Deactivated assistant loses access.
     asToken($w['teacherToken'])->putJson('/api/v1/assistants/'.$assistant->json('data.assistant.id'), ['is_active' => false])->assertOk();
-    $this->postJson('/api/v1/auth/login', ['login' => '01200000001', 'password' => 'Password123!'])->assertForbidden();
+    $this->postJson('/api/v1/auth/login', ['email' => 'u01200000001@lms.test', 'password' => 'Password123!'])->assertForbidden();
 });
 
 test('students CRUD, password reset, import and export', function (): void {
@@ -64,8 +64,8 @@ test('students CRUD, password reset, import and export', function (): void {
 test('center can edit and remove its teachers', function (): void {
     $w = lmsWorld();
 
-    asToken($w['centerToken'])->putJson("/api/v1/centers/{$w['centerId']}/teachers/{$w['centerTeacherId']}", ['subject_en' => 'Physics'])
-        ->assertOk()->assertJsonPath('data.teacher.subject_en', 'Physics');
+    asToken($w['centerToken'])->putJson("/api/v1/centers/{$w['centerId']}/teachers/{$w['centerTeacherId']}", ['subject' => 'Physics'])
+        ->assertOk()->assertJsonPath('data.teacher.subject', 'Physics');
     asToken($w['teacherToken'])->deleteJson("/api/v1/centers/{$w['centerId']}/teachers/{$w['centerTeacherId']}")->assertForbidden();
     asToken($w['centerToken'])->deleteJson("/api/v1/centers/{$w['centerId']}/teachers/{$w['centerTeacherId']}")->assertOk();
 });

@@ -19,12 +19,12 @@ class Assignment extends Model
     protected array $bilingual = ['title', 'description'];
 
     /** @var list<string> */
-    protected $fillable = ['center_id', 'teacher_id', 'course_id', 'lesson_id', 'group_id', 'title_ar', 'title_en', 'description_ar', 'description_en', 'attachment_path', 'max_score', 'due_at'];
+    protected $fillable = ['center_id', 'teacher_id', 'course_id', 'lesson_id', 'group_id', 'title_ar', 'title_en', 'description_ar', 'description_en', 'attachment_path', 'max_score', 'due_at', 'is_active'];
 
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['max_score' => 'integer', 'due_at' => 'datetime'];
+        return ['is_active' => 'boolean', 'max_score' => 'integer', 'due_at' => 'datetime'];
     }
 
     /** @return BelongsTo<Course, $this> */

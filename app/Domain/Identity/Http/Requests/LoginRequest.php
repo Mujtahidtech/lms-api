@@ -17,7 +17,9 @@ final class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'login' => ['required', 'string', 'max:255'],
+            // Admins, centers, teachers and assistants sign in with email; students and guardians may use their code or mobile in `login`.
+            'email' => ['required_without:login', 'nullable', 'email', 'max:255'],
+            'login' => ['required_without:email', 'nullable', 'string', 'max:255'],
             'password' => ['required', 'string'],
             'device_id' => ['nullable', 'string', 'max:191'],
             'device_name' => ['nullable', 'string', 'max:255'],

@@ -7,13 +7,14 @@ namespace App\Domain\Team\Models;
 use App\Domain\Tenancy\Models\Center;
 use App\Domain\Tenancy\Models\Teacher;
 use App\Models\User;
+use App\Support\Concerns\HidesWhenUserDeleted;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Assistant extends Model
 {
-    use HasUlids;
+    use HasUlids, HidesWhenUserDeleted;
 
     /** @var list<string> */
     protected $fillable = ['user_id', 'center_id', 'teacher_id', 'permissions', 'is_active', 'created_by'];

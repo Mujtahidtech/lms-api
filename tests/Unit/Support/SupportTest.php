@@ -95,7 +95,7 @@ describe('Access', function (): void {
 
     it('gives assistants only the permissions they were granted', function (): void {
         $teacher = unitTeacher();
-        $user = User::query()->create(['name' => 'A', 'mobile' => '01299999999', 'password' => 'x', 'role' => UserRole::Assistant, 'status' => 'active']);
+        $user = User::query()->create(['name' => 'A', 'mobile' => '01299999999', 'email' => 'u01299999999@lms.test', 'password' => 'x', 'role' => UserRole::Assistant, 'status' => 'active']);
         Assistant::query()->create(['user_id' => $user->id, 'teacher_id' => $teacher->id, 'permissions' => ['attendance.take'], 'is_active' => true]);
 
         expect(Access::hasPermission($user, 'attendance.take'))->toBeTrue()

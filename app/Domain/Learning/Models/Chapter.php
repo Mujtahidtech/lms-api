@@ -18,12 +18,12 @@ class Chapter extends Model
     protected array $bilingual = ['title'];
 
     /** @var list<string> */
-    protected $fillable = ['unit_id', 'course_id', 'title_ar', 'title_en', 'sort'];
+    protected $fillable = ['unit_id', 'course_id', 'title_ar', 'title_en', 'sort', 'is_active'];
 
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['sort' => 'integer'];
+        return ['is_active' => 'boolean', 'sort' => 'integer'];
     }
 
     /** @return BelongsTo<Unit, $this> */

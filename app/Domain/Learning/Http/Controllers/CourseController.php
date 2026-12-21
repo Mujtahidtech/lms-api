@@ -132,7 +132,13 @@ final class CourseController
         abort_unless($this->access->canView($user, $course), 403, 'This action is unauthorized.');
 
         $student = $this->access->student($user);
-        $course->load(['units.chapters', 'units.lessons' => fn ($q) => $q->withCount('assets')]);
+        // Students only see the parts that are switched on; owners see everything with its is_active flag.
+        $activeOnly = fn ($q) => $student ? $q->where('is_active', true) : $q;
+        $course->load([
+            'units' => $activeOnly,
+            'units.chapters' => $activeOnly,
+            'units.lessons' => fn ($q) => $activeOnly($q)->withCount('assets'),
+        ]);
         $completed = $student ? $this->access->completedLessonIds($student, $course) : [];
         $progress = $student
             ? LessonProgress::query()->where('student_id', $student->id)->whereIn('lesson_id', $course->lessons()->select('id'))->get()->keyBy('lesson_id')
@@ -159,6 +165,7 @@ final class CourseController
                 'chapters' => $unit->chapters->map(fn ($chapter) => collect($chapter->toArray())->except('lessons')->all() + [
                     'lessons' => $lessons->where('chapter_id', $chapter->id)->values()->map($lessonRow),
                 ])->values(),
+                // Lessons of a switched-off chapter are hidden together with it.
                 'lessons' => $lessons->whereNull('chapter_id')->values()->map($lessonRow),
             ];
         });

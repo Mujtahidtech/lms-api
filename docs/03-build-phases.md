@@ -248,9 +248,9 @@ Runs after Phase 3 (needs groups and assistants). Can be built in parallel with 
 
 ## Build status (2026-12-21)
 
-All 8 phases are implemented. Checks: 124 Pest tests (87 unit tests in `tests/Unit`, one file per module group; 37 feature tests), Larastan level 5 clean, Pint clean, and a recorded Postman run (254 requests including every error status, every API route covered). See `docs/04-work-checklist.md` and `docs/postman-run-report.md`.
+All 8 phases are implemented. Checks: 146 Pest tests, Larastan level 5 clean, Pint clean, and a recorded Postman run (313 requests including every error status, every API route covered). See `docs/04-work-checklist.md` and `docs/postman-run-report.md`.
 
-New sign-ups get a token with view-only access until a supervisor approves them: reads work, changes return 403 `ACCOUNT_PENDING_APPROVAL`.
+New sign-ups (name + email + password) get a token with view-only access until a supervisor approves them: reads work, changes return 403 `ACCOUNT_PENDING_APPROVAL`. Errors come in Arabic by default and in English with `Accept-Language: en`. Everything can be deleted or switched off; accounts are soft-deleted and payments are voided.
 
 Decisions made during the build:
 

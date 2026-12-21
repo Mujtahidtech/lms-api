@@ -17,12 +17,12 @@ class QuestionBank extends Model
     protected array $bilingual = ['title'];
 
     /** @var list<string> */
-    protected $fillable = ['center_id', 'teacher_id', 'title_ar', 'title_en', 'subject'];
+    protected $fillable = ['center_id', 'teacher_id', 'title_ar', 'title_en', 'subject', 'is_active'];
 
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return [];
+        return ['is_active' => 'boolean'];
     }
 
     /** @return HasMany<Question, $this> */

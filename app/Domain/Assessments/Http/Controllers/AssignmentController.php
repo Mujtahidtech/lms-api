@@ -31,7 +31,7 @@ final class AssignmentController
 
         if ($user->role === UserRole::Student) {
             $student = $user->student;
-            $query->whereIn('course_id', Enrollment::query()->select('course_id')->where('student_id', $student->id)->where('status', 'active'))
+            $query->where('is_active', true)->whereIn('course_id', Enrollment::query()->select('course_id')->where('student_id', $student->id)->where('status', 'active'))
                 ->where(fn ($q) => $q->whereNull('group_id')->orWhereIn('group_id', $student->groups()->select('groups.id')))
                 ->with(['submissions' => fn ($q) => $q->where('student_id', $student->id)]);
         } else {
@@ -186,6 +186,21 @@ final class AssignmentController
         return ApiResponse::success(['submission' => $submission->fresh()]);
     }
 
+    /** Remove one student's submission (file included) so the student can hand it in again. */
+    public function destroySubmission(Request $request, AssignmentSubmission $submission): JsonResponse
+    {
+        $user = $request->user();
+        Access::authorize($user, $submission->assignment, 'exams.grade');
+
+        if ($submission->file_path !== null) {
+            Storage::disk(config('lms.uploads.disk'))->delete($submission->file_path);
+        }
+        $submission->delete();
+        Audit::log($user, 'assignment.submission_deleted', $submission->assignment);
+
+        return ApiResponse::success(['deleted' => true]);
+    }
+
     public function downloadAttachment(Assignment $assignment): StreamedResponse
     {
         abort_unless($assignment->attachment_path !== null, 404);
@@ -206,6 +221,6 @@ final class AssignmentController
         $enrolled = Enrollment::query()->where('course_id', $assignment->course_id)->where('student_id', $student->id)->where('status', 'active')->exists();
         $inGroup = $assignment->group_id === null || $student->groups()->where('groups.id', $assignment->group_id)->exists();
 
-        abort_unless($enrolled && $inGroup, 403, 'This assignment is not available to you.');
+        abort_unless($assignment->is_active && $enrolled && $inGroup, 403, 'This assignment is not available to you.');
     }
 }

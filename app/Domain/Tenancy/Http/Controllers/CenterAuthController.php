@@ -15,7 +15,7 @@ final class CenterAuthController
 {
     public function register(RegisterCenterRequest $request, RegisterCenterAction $action): JsonResponse
     {
-        /** @var array{name: string, mobile: string, email?: ?string, password: string, governorate?: ?string, center_name: string, approx_teachers_count?: ?int, address?: ?string} $validated */
+        /** @var array{name: string, email: string, mobile?: ?string, password: string, governorate?: ?string, approx_teachers_count?: ?int, address?: ?string} $validated */
         $validated = $request->validated();
         $center = $action->execute($validated);
 

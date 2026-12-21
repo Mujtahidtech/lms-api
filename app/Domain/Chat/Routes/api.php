@@ -19,6 +19,7 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {
         Route::get('conversations/{conversation}/messages', [ConversationController::class, 'messages']);
         Route::post('conversations/{conversation}/messages', [ConversationController::class, 'send'])->middleware('throttle:60,1');
         Route::post('conversations/{conversation}/read', [ConversationController::class, 'read']);
+        Route::delete('conversations/{conversation}', [ConversationController::class, 'destroy']);
         Route::post('conversations/{conversation}/participants/{user}/mute', [ConversationController::class, 'mute']);
         Route::patch('messages/{message}', [ConversationController::class, 'updateMessage']);
         Route::delete('messages/{message}', [ConversationController::class, 'deleteMessage']);

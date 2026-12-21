@@ -11,6 +11,8 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {
     Route::get('attendance', [AttendanceController::class, 'index']);
     Route::post('attendance', [AttendanceController::class, 'store']);
     Route::get('attendance/export', [AttendanceController::class, 'export']);
+    Route::put('attendance/{record}', [AttendanceController::class, 'update']);
+    Route::delete('attendance/{record}', [AttendanceController::class, 'destroy']);
 
     Route::prefix('guardian')->group(function (): void {
         Route::get('dashboard', [GuardianDashboardController::class, 'dashboard']);
@@ -25,6 +27,7 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {
     Route::get('notifications/preferences', [NotificationController::class, 'preferences']);
     Route::put('notifications/preferences', [NotificationController::class, 'updatePreferences']);
     Route::post('notifications/push-tokens', [NotificationController::class, 'registerPushToken']);
+    Route::delete('notifications/push-tokens', [NotificationController::class, 'removePushToken']);
     Route::post('notifications/{id}/read', [NotificationController::class, 'read']);
     Route::delete('notifications/{id}', [NotificationController::class, 'destroy']);
 });

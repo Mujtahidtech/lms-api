@@ -70,7 +70,7 @@ final class SubscriptionService
 
         $limit = $this->limit($subscriber, $key);
         if ($limit >= 0 && $currentCount + $adding > $limit) {
-            throw new HttpException(402, "Plan limit reached for {$key} ({$limit}).");
+            throw new HttpException(402, __('Plan limit reached for :key (:limit).', ['key' => $key, 'limit' => $limit]));
         }
     }
 

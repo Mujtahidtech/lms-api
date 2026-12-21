@@ -42,7 +42,7 @@ describe('LoginAction', function (): void {
     });
 
     it('lets pending accounts in (view-only) but refuses rejected and suspended ones', function (): void {
-        $center = app(RegisterCenterAction::class)->execute(['name' => 'O', 'mobile' => '01077777777', 'password' => 'Password123!', 'center_name' => 'C']);
+        $center = app(RegisterCenterAction::class)->execute(['name' => 'O', 'mobile' => '01077777777', 'email' => 'u01077777777@lms.test', 'password' => 'Password123!']);
         $login = app(LoginAction::class);
 
         expect($login->execute('01077777777', 'Password123!'))->toHaveKey('token');
@@ -90,7 +90,7 @@ describe('EnsureAccountIsActive (view-only for pending accounts)', function (): 
     });
 
     it('lets pending accounts read and refuses their writes', function (string $method, int $status): void {
-        $center = app(RegisterCenterAction::class)->execute(['name' => 'O', 'mobile' => '01077777778', 'password' => 'Password123!', 'center_name' => 'C']);
+        $center = app(RegisterCenterAction::class)->execute(['name' => 'O', 'mobile' => '01077777778', 'email' => 'u01077777778@lms.test', 'password' => 'Password123!']);
         $response = runActiveMiddleware($center->user, $method);
 
         expect($response->getStatusCode())->toBe($status);

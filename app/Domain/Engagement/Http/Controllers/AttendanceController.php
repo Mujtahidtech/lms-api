@@ -70,7 +70,7 @@ final class AttendanceController
             $rows = [];
             foreach ($data['records'] as $record) {
                 $student = $students[$record['student_id']];
-                abort_unless(Access::canManageModel($user, $student), 422, "Student {$student->id} is not yours.");
+                abort_unless(Access::canManageModel($user, $student), 422, __('Student :id is not yours.', ['id' => $student->id]));
 
                 $row = AttendanceRecord::query()
                     ->where('student_id', $student->id)
@@ -161,5 +161,28 @@ final class AttendanceController
             ->when($request->query('date'), fn ($q, $d) => $q->whereDate('date', $d))
             ->when($request->query('from'), fn ($q, $d) => $q->whereDate('date', '>=', $d))
             ->when($request->query('to'), fn ($q, $d) => $q->whereDate('date', '<=', $d));
+    }
+
+    public function update(Request $request, AttendanceRecord $record): JsonResponse
+    {
+        $user = $request->user();
+        Access::authorize($user, $record, 'attendance.take');
+        $record->update($request->validate([
+            'status' => ['sometimes', Rule::in(['present', 'absent', 'late', 'excused'])],
+            'note' => ['nullable', 'string', 'max:255'],
+        ]) + ['recorded_by' => $user->id, 'recorded_at' => now()]);
+        Audit::log($user, 'attendance.updated', $record);
+
+        return ApiResponse::success(['record' => $record->fresh()]);
+    }
+
+    public function destroy(Request $request, AttendanceRecord $record): JsonResponse
+    {
+        $user = $request->user();
+        Access::authorize($user, $record, 'attendance.take');
+        $record->delete();
+        Audit::log($user, 'attendance.deleted', $record);
+
+        return ApiResponse::success(['deleted' => true]);
     }
 }

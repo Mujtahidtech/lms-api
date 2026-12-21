@@ -32,6 +32,7 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {
         Route::post('exams/{exam}/questions', [ExamController::class, 'attachQuestions']);
         Route::delete('exams/{exam}/questions', [ExamController::class, 'detachQuestions']);
         Route::post('attempts/{attempt}/grade', [ExamController::class, 'grade']);
+        Route::delete('attempts/{attempt}', [ExamController::class, 'destroyAttempt']);
     });
 
     Route::get('my/exams', [ExamController::class, 'myExams']);
@@ -52,5 +53,6 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {
         Route::delete('assignments/{assignment}', [AssignmentController::class, 'destroy']);
         Route::get('assignments/{assignment}/submissions', [AssignmentController::class, 'submissions']);
         Route::post('assignments/submissions/{submission}/grade', [AssignmentController::class, 'grade']);
+        Route::delete('assignments/submissions/{submission}', [AssignmentController::class, 'destroySubmission']);
     });
 });

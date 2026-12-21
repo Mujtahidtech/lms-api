@@ -31,7 +31,7 @@ final class RequireFeature
 
         $subscriber = Access::subscriber($user);
         if (! $subscriber || ! $this->subscriptions->hasFeature($subscriber, $feature)) {
-            return ApiResponse::error('FEATURE_NOT_IN_PLAN', "Your plan does not include this feature ({$feature}).", ['feature' => [$feature]], 402);
+            return ApiResponse::error('FEATURE_NOT_IN_PLAN', __('Your plan does not include this feature (:feature).', ['feature' => $feature]), ['feature' => [$feature]], 402);
         }
 
         return $next($request);

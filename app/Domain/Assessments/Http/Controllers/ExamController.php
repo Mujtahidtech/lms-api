@@ -117,6 +117,9 @@ final class ExamController
         foreach ($data['questions'] as $row) {
             $question = Question::query()->with('bank')->findOrFail($row['question_id']);
             Access::authorize($request->user(), $question->bank);
+            if (! $question->bank->is_active) {
+                throw ValidationException::withMessages(['questions' => ['This question bank is turned off.']]);
+            }
             $pivot = ['points' => $row['points'] ?? $question->points, 'sort' => $row['sort'] ?? ++$sort];
             if ($exam->questions()->where('questions.id', $question->id)->exists()) {
                 $exam->questions()->updateExistingPivot($question->id, $pivot);
@@ -243,6 +246,16 @@ final class ExamController
         Audit::log($request->user(), 'exam.attempt.graded', $attempt);
 
         return ApiResponse::success(['attempt' => $this->exams->result($attempt, true)]);
+    }
+
+    /** Delete a student's attempt (answers included) so the student can take the exam again. */
+    public function destroyAttempt(Request $request, ExamAttempt $attempt): JsonResponse
+    {
+        Access::authorize($request->user(), $attempt->exam, 'exams.grade');
+        $attempt->delete();
+        Audit::log($request->user(), 'exam.attempt.deleted', $attempt->exam);
+
+        return ApiResponse::success(['deleted' => true]);
     }
 
     public function results(Request $request, Exam $exam): JsonResponse

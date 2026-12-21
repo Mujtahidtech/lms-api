@@ -41,6 +41,7 @@ final class UserResource extends JsonResource
             'assistant' => $this->whenLoaded('assistant', fn () => $this->assistant),
             'guardian' => $this->whenLoaded('guardian', fn () => $this->guardian ? GuardianResource::make($this->guardian) : null),
             'created_at' => $this->created_at?->toISOString(),
+            'deleted_at' => $this->deleted_at?->toISOString(),
         ];
     }
 }

@@ -34,10 +34,10 @@ final class AuthController
 
     public function login(LoginRequest $request, LoginAction $action): JsonResponse
     {
-        /** @var array{login: string, password: string, device_id?: ?string, device_name?: ?string} $validated */
+        /** @var array{email?: ?string, login?: ?string, password: string, device_id?: ?string, device_name?: ?string} $validated */
         $validated = $request->validated();
         $result = $action->execute(
-            $validated['login'],
+            (string) ($validated['email'] ?? $validated['login'] ?? ''),
             $validated['password'],
             $validated['device_id'] ?? null,
             $validated['device_name'] ?? null,

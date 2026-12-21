@@ -51,12 +51,11 @@ test('center registration starts pending with view-only login until supervisor a
     $admin = createSupervisor();
 
     $register = $this->postJson('/api/v1/auth/center/register', [
-        'name' => 'Ahmed Center Owner',
+        'name' => 'Al-Nour Center',
         'mobile' => '01011112222',
         'email' => 'center@example.com',
         'password' => 'Password123!',
         'governorate' => 'Cairo',
-        'center_name' => 'Al-Nour Center',
         'approx_teachers_count' => 12,
         'address' => 'Nasr City, Cairo',
     ]);
@@ -68,7 +67,7 @@ test('center registration starts pending with view-only login until supervisor a
 
     // Pending center can log in, but only with view-only access
     $this->postJson('/api/v1/auth/login', [
-        'login' => '01011112222',
+        'email' => 'center@example.com',
         'password' => 'Password123!',
     ])->assertOk()
         ->assertJsonPath('data.user.status', 'pending')
@@ -84,7 +83,7 @@ test('center registration starts pending with view-only login until supervisor a
 
     // Now center can log in
     $this->postJson('/api/v1/auth/login', [
-        'login' => '01011112222',
+        'email' => 'center@example.com',
         'password' => 'Password123!',
     ])->assertOk()
         ->assertJsonPath('data.user.role', 'center')
@@ -113,7 +112,7 @@ test('independent teacher registration requires approval and rejected accounts c
     $teacherUserId = $register->json('data.teacher.user_id');
 
     $this->postJson('/api/v1/auth/login', [
-        'login' => '01022223333',
+        'email' => 'karim@example.com',
         'password' => 'Password123!',
     ])->assertOk()
         ->assertJsonPath('data.user.access', 'view_only');
@@ -126,7 +125,7 @@ test('independent teacher registration requires approval and rejected accounts c
         ->assertJsonPath('data.user.status', 'rejected');
 
     $this->postJson('/api/v1/auth/login', [
-        'login' => '01022223333',
+        'email' => 'karim@example.com',
         'password' => 'Password123!',
     ])->assertForbidden()
         ->assertJsonPath('error.code', 'ACCOUNT_REJECTED');
@@ -138,21 +137,20 @@ test('center and independent teacher can create students and guardians with gene
     // Create & approve center
     $centerRes = $this->postJson('/api/v1/auth/center/register', [
         'name' => 'Center Admin',
-        'mobile' => '01033334444',
+        'mobile' => '01033334444', 'email' => 'u01033334444@lms.test',
         'password' => 'Password123!',
-        'center_name' => 'Future Academy',
     ])->assertCreated();
     $centerUserId = $centerRes->json('data.center.user_id');
     $centerId = $centerRes->json('data.center.id');
 
     asToken($admin['token'])->postJson("/api/v1/admin/accounts/{$centerUserId}/approve")->assertOk();
-    $centerToken = $this->postJson('/api/v1/auth/login', ['login' => '01033334444', 'password' => 'Password123!'])->json('data.token');
+    $centerToken = $this->postJson('/api/v1/auth/login', ['email' => 'u01033334444@lms.test', 'password' => 'Password123!'])->json('data.token');
 
     // Center adds a teacher inside center
     $centerTeacherRes = asToken($centerToken)
         ->postJson("/api/v1/centers/{$centerId}/teachers", [
             'name' => 'Mrs. Sara Ali',
-            'mobile' => '01044445555',
+            'mobile' => '01044445555', 'email' => 'u01044445555@lms.test',
             'password' => 'Password123!',
             'subject' => 'Chemistry',
             'grade_levels' => ['grade_12'],
@@ -162,12 +160,12 @@ test('center and independent teacher can create students and guardians with gene
     // Create & approve independent teacher
     $indepRes = $this->postJson('/api/v1/auth/teacher/register', [
         'name' => 'Mr. Tarek Solo',
-        'mobile' => '01055556666',
+        'mobile' => '01055556666', 'email' => 'u01055556666@lms.test',
         'password' => 'Password123!',
         'subject' => 'Math',
     ])->assertCreated();
     asToken($admin['token'])->postJson('/api/v1/admin/accounts/'.$indepRes->json('data.teacher.user_id').'/approve')->assertOk();
-    $indepToken = $this->postJson('/api/v1/auth/login', ['login' => '01055556666', 'password' => 'Password123!'])->json('data.token');
+    $indepToken = $this->postJson('/api/v1/auth/login', ['email' => 'u01055556666@lms.test', 'password' => 'Password123!'])->json('data.token');
 
     // Center CANNOT assign an independent teacher to its student
     asToken($centerToken)->postJson('/api/v1/students', [
@@ -179,7 +177,7 @@ test('center and independent teacher can create students and guardians with gene
     // Center creates a student with its own teacher
     $studentRes = asToken($centerToken)->postJson('/api/v1/students', [
         'name' => 'Youssef Mohamed',
-        'mobile' => '01066667777',
+        'mobile' => '01066667777', 'email' => 'u01066667777@lms.test',
         'parent_mobile' => '01088889999',
         'teacher_id' => $centerTeacherId,
     ]);

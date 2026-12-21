@@ -91,7 +91,7 @@ final class GroupController
                 ? $student->teacher_id === $group->teacher_id
                 : $student->center_id === $group->center_id;
             if (! $sameOwner) {
-                throw ValidationException::withMessages(['student_ids' => ["Student {$student->id} does not belong to this group's owner."]]);
+                throw ValidationException::withMessages(['student_ids' => [__('Student :id does not belong to this group\'s owner.', ['id' => $student->id])]]);
             }
         }
         if ($students->count() !== count(array_unique($ids))) {
@@ -101,7 +101,7 @@ final class GroupController
         if ($group->max_students !== null) {
             $after = $group->students()->count() + $students->whereNotIn('id', $group->students()->pluck('students.id'))->count();
             if ($after > $group->max_students) {
-                throw ValidationException::withMessages(['student_ids' => ["The group is limited to {$group->max_students} students."]]);
+                throw ValidationException::withMessages(['student_ids' => [__('The group is limited to :max students.', ['max' => $group->max_students])]]);
             }
         }
 

@@ -23,12 +23,13 @@ class Group extends Model
     /** @var list<string> */
     protected $fillable = [
         'center_id', 'teacher_id', 'name_ar', 'name_en', 'grade_level', 'schedule_ar', 'schedule_en', 'max_students',
+        'is_active',
     ];
 
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['max_students' => 'integer'];
+        return ['is_active' => 'boolean', 'max_students' => 'integer'];
     }
 
     /** @return BelongsTo<Center, $this> */

@@ -61,7 +61,7 @@ test('group chat follows group members, teacher can mute, assistants with chat.r
     asToken($s2)->getJson("/api/v1/chat/conversations/{$conversation}")->assertForbidden();
 
     asToken($w['teacherToken'])->postJson('/api/v1/assistants', [
-        'name' => 'Chat Assistant', 'mobile' => '01200000009', 'password' => 'Password123!', 'permissions' => ['chat.reply'],
+        'name' => 'Chat Assistant', 'mobile' => '01200000009', 'email' => 'u01200000009@lms.test', 'password' => 'Password123!', 'permissions' => ['chat.reply'],
     ])->assertCreated();
     $assistant = lmsLogin('01200000009');
     asToken($assistant)->postJson("/api/v1/chat/conversations/{$conversation}/messages", ['type' => 'text', 'body' => 'رد المساعد'])->assertCreated();
