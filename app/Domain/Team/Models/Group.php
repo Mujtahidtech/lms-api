@@ -18,11 +18,11 @@ class Group extends Model
     use HasBilingual, HasUlids;
 
     /** @var list<string> */
-    protected array $bilingual = ['name', 'schedule'];
+    protected array $bilingual = ['name', 'schedule', 'grade_level'];
 
     /** @var list<string> */
     protected $fillable = [
-        'center_id', 'teacher_id', 'name_ar', 'name_en', 'grade_level', 'schedule_ar', 'schedule_en', 'max_students',
+        'center_id', 'teacher_id', 'name_ar', 'name_en', 'grade_level_ar', 'grade_level_en', 'schedule_ar', 'schedule_en', 'max_students',
         'is_active',
     ];
 

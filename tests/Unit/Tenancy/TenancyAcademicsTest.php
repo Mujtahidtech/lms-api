@@ -27,11 +27,11 @@ describe('Registration', function (): void {
 
     it('creates a pending independent teacher', function (): void {
         $teacher = app(RegisterIndependentTeacherAction::class)->execute([
-            'name' => 'T', 'mobile' => '01000000012', 'email' => 'u01000000012@lms.test', 'password' => 'Password123!', 'subject' => 'فيزياء',
+            'name' => 'T', 'mobile' => '01000000012', 'email' => 'u01000000012@lms.test', 'password' => 'Password123!', 'subject_ar' => 'فيزياء',
         ]);
 
         expect($teacher->center_id)->toBeNull()
-            ->and($teacher->subject)->toBe('فيزياء')
+            ->and($teacher->subject_ar)->toBe('فيزياء')
             ->and($teacher->user->status)->toBe(AccountStatus::Pending);
     });
 });
@@ -40,8 +40,8 @@ describe('ReviewPendingAccountAction', function (): void {
     it('approves or rejects only pending accounts', function (): void {
         $review = app(ReviewPendingAccountAction::class);
         $supervisor = unitSupervisor();
-        $a = app(RegisterIndependentTeacherAction::class)->execute(['name' => 'A', 'mobile' => '01000000013', 'email' => 'u01000000013@lms.test', 'password' => 'Password123!', 'subject' => 'x']);
-        $b = app(RegisterIndependentTeacherAction::class)->execute(['name' => 'B', 'mobile' => '01000000014', 'email' => 'u01000000014@lms.test', 'password' => 'Password123!', 'subject' => 'x']);
+        $a = app(RegisterIndependentTeacherAction::class)->execute(['name' => 'A', 'mobile' => '01000000013', 'email' => 'u01000000013@lms.test', 'password' => 'Password123!', 'subject_en' => 'x']);
+        $b = app(RegisterIndependentTeacherAction::class)->execute(['name' => 'B', 'mobile' => '01000000014', 'email' => 'u01000000014@lms.test', 'password' => 'Password123!', 'subject_en' => 'x']);
 
         expect($review->approve($supervisor, $a->user)->status)->toBe(AccountStatus::Active)
             ->and($review->reject($supervisor, $b->user, 'no')->status)->toBe(AccountStatus::Rejected)
@@ -56,7 +56,7 @@ describe('CreateCenterTeacherAction', function (): void {
         app(ReviewPendingAccountAction::class)->approve(unitSupervisor(), $center->user);
 
         $teacher = app(CreateCenterTeacherAction::class)->execute($center->user->refresh(), $center, [
-            'name' => 'CT', 'mobile' => '01000000016', 'email' => 'u01000000016@lms.test', 'password' => 'Password123!', 'subject' => 'كيمياء',
+            'name' => 'CT', 'mobile' => '01000000016', 'email' => 'u01000000016@lms.test', 'password' => 'Password123!', 'subject_ar' => 'كيمياء',
         ]);
 
         expect($teacher->center_id)->toBe($center->id)

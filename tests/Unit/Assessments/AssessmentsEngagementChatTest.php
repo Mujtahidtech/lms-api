@@ -264,7 +264,7 @@ describe('Chat · ChatService', function (): void {
 describe('Chat · Live provider', function (): void {
     it('binds Jitsi and builds a join URL with muted media for attendees', function (): void {
         $provider = app(LiveProvider::class);
-        $session = new LiveSession(['room_id' => 'room-1', 'title' => 'x', 'provider' => 'jitsi']);
+        $session = new LiveSession(['room_id' => 'room-1', 'title_ar' => 'x', 'provider' => 'jitsi']);
         $user = new User(['name' => 'Ali']);
 
         expect($provider)->toBeInstanceOf(JitsiProvider::class)

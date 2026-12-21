@@ -33,12 +33,16 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {
     Route::put('chapters/{chapter}', [ContentController::class, 'updateChapter']);
     Route::delete('chapters/{chapter}', [ContentController::class, 'destroyChapter']);
 
+    Route::get('courses/{course}/lessons', [ContentController::class, 'lessons']);
+    Route::get('units/{unit}/lessons', [ContentController::class, 'unitLessons']);
+    Route::get('chapters/{chapter}/lessons', [ContentController::class, 'chapterLessons']);
     Route::post('lessons', [ContentController::class, 'storeLesson']);
     Route::get('lessons/{lesson}', [ContentController::class, 'showLesson']);
     Route::put('lessons/{lesson}', [ContentController::class, 'updateLesson']);
     Route::delete('lessons/{lesson}', [ContentController::class, 'destroyLesson']);
     Route::post('lessons/{lesson}/progress', [ContentController::class, 'progress']);
 
+    Route::get('lessons/{lesson}/assets', [ContentController::class, 'assets']);
     Route::post('lessons/{lesson}/assets', [ContentController::class, 'storeAsset']);
     Route::delete('lessons/{lesson}/assets/{asset}', [ContentController::class, 'destroyAsset']);
     Route::get('lessons/{lesson}/assets/{asset}/signed-url', [ContentController::class, 'signedUrl']);

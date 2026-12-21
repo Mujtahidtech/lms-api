@@ -88,7 +88,7 @@ function lmsWorld(array $features = []): array
     ])->assertCreated()->json('data.plan.id');
 
     $indep = test()->postJson('/api/v1/auth/teacher/register', [
-        'name' => 'Indep Teacher', 'email' => 'indep@lms.test', 'mobile' => '01000000001', 'password' => 'Password123!', 'subject' => 'Math',
+        'name' => 'Indep Teacher', 'email' => 'indep@lms.test', 'mobile' => '01000000001', 'password' => 'Password123!', 'subject_en' => 'Math',
     ])->assertCreated();
     asToken($sup)->postJson('/api/v1/admin/accounts/'.$indep->json('data.teacher.user_id').'/approve', ['plan_id' => $planId, 'price_key' => '1m'])->assertOk();
     $teacherToken = lmsLogin('indep@lms.test');
@@ -101,7 +101,7 @@ function lmsWorld(array $features = []): array
     $centerId = $center->json('data.center.id');
 
     $ct = asToken($centerToken)->postJson("/api/v1/centers/{$centerId}/teachers", [
-        'name' => 'Center Teacher', 'email' => 'ct@lms.test', 'mobile' => '01000000003', 'password' => 'Password123!', 'subject' => 'فيزياء',
+        'name' => 'Center Teacher', 'email' => 'ct@lms.test', 'mobile' => '01000000003', 'password' => 'Password123!', 'subject_ar' => 'فيزياء',
     ])->assertCreated();
 
     $s1 = asToken($teacherToken)->postJson('/api/v1/students', ['name' => 'Student One', 'parent_mobile' => '01100000001', 'sibling_group_code' => 'FAM1'])->assertCreated();
@@ -181,7 +181,7 @@ function unitSupervisor(): User
 function unitTeacher(Plan|false|null $plan = null, ?string $mobile = null): Teacher
 {
     $teacher = app(RegisterIndependentTeacherAction::class)->execute([
-        'name' => 'Teacher', 'email' => 't'.Str::lower(Str::random(8)).'@lms.test', 'mobile' => $mobile ?? '010'.random_int(10000000, 99999999), 'password' => 'Password123!', 'subject' => 'Math',
+        'name' => 'Teacher', 'email' => 't'.Str::lower(Str::random(8)).'@lms.test', 'mobile' => $mobile ?? '010'.random_int(10000000, 99999999), 'password' => 'Password123!', 'subject_en' => 'Math',
     ]);
     $supervisor = unitSupervisor();
     app(ReviewPendingAccountAction::class)->approve($supervisor, $teacher->user);

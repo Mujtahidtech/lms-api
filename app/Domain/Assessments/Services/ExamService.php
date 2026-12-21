@@ -12,6 +12,7 @@ use App\Domain\Assessments\Models\ExamAttempt;
 use App\Domain\Assessments\Models\Question;
 use App\Domain\Commerce\Models\Enrollment;
 use App\Models\User;
+use App\Support\FileStorage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -138,7 +139,7 @@ final class ExamService
                     continue;
                 }
                 $image = $answer['essay_image'] ?? null;
-                $path = $image?->store("attempts/{$attempt->id}", config('lms.uploads.disk'));
+                $path = ($image ? FileStorage::put($image, "attempts/{$attempt->id}") : null);
 
                 AttemptAnswer::query()->updateOrCreate(
                     ['exam_attempt_id' => $attempt->id, 'question_id' => $answer['question_id']],

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Domain\Identity\Http\Middleware\EnsureAccountIsActive;
 use App\Domain\Identity\Http\Middleware\EnsureAdminSecret;
 use App\Domain\Subscriptions\Http\Middleware\RequireFeature;
+use App\Http\Middleware\AuthenticateFromCookie;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use App\Support\ApiExceptionRenderer;
@@ -34,6 +35,9 @@ return Application::configure(basePath: dirname(__DIR__))
         __DIR__.'/../app/Domain/Engagement/Console',
     ])
     ->withMiddleware(function (Middleware $middleware): void {
+        // Runs before any route middleware, so auth:sanctum sees the cookie token as a Bearer token.
+        $middleware->prepend(AuthenticateFromCookie::class);
+
         $middleware->api(append: [
             SecurityHeaders::class,
             SetLocale::class,

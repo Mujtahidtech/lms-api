@@ -22,6 +22,7 @@ use App\Models\User;
 use App\Support\Access;
 use App\Support\ApiResponse;
 use App\Support\Audit;
+use App\Support\Bilingual;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -68,7 +69,8 @@ final class LiveSessionController
         abort_if($user->role === UserRole::Assistant, 403, 'Only teachers and centers start live sessions.');
 
         $data = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
+            'title_ar' => ['required_without:title_en', 'nullable', 'string', 'max:255'],
+            'title_en' => ['required_without:title_ar', 'nullable', 'string', 'max:255'],
             'group_id' => ['nullable', 'string', 'exists:groups,id'],
             'conversation_id' => ['nullable', 'string', 'exists:conversations,id'],
             'student_id' => ['nullable', 'string', 'exists:students,id'],
@@ -117,7 +119,8 @@ final class LiveSessionController
         Access::authorize($request->user(), $session);
         abort_if($session->status === 'ended', 422, 'This session has ended.');
         $session->update($request->validate([
-            'title' => ['sometimes', 'string', 'max:255'],
+            'title_ar' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'title_en' => ['sometimes', 'nullable', 'string', 'max:255'],
             'scheduled_at' => ['nullable', 'date'],
         ]));
 
@@ -141,11 +144,11 @@ final class LiveSessionController
 
         $session->update(['status' => 'live', 'started_at' => $session->started_at ?? now()]);
 
-        $payload = ['session' => $session->only(['id', 'title', 'status', 'started_at', 'provider', 'room_id'])];
+        $payload = ['session' => $session->only(['id', 'title_ar', 'title_en', 'status', 'started_at', 'provider', 'room_id']) + ['title' => Bilingual::resolve($session->title_ar, $session->title_en)]];
         if ($session->conversation_id) {
             $conversation = Conversation::query()->find($session->conversation_id);
             if ($conversation) {
-                $this->chat->send($user, $conversation, 'live_invite', $session->title, [], null, $session->id);
+                $this->chat->send($user, $conversation, 'live_invite', Bilingual::resolve($session->title_ar, $session->title_en), [], null, $session->id);
                 event(new LiveSessionStarted('conversation.'.$conversation->id, $payload));
             }
         }
@@ -154,8 +157,8 @@ final class LiveSessionController
             $this->notifier->send($member, 'live_session', [
                 'title_ar' => 'بث مباشر بدأ الآن',
                 'title_en' => 'Live session started',
-                'body_ar' => $session->title,
-                'body_en' => $session->title,
+                'body_ar' => $session->title_ar ?: $session->title_en,
+                'body_en' => $session->title_en ?: $session->title_ar,
                 'meta' => ['live_session_id' => $session->id],
             ]);
         }

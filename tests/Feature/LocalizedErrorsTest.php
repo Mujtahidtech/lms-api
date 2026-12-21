@@ -43,10 +43,10 @@ test('messages with values, business errors and custom field errors are translat
     $w = lmsWorld(['has_live' => false]);
     $ar = ['Accept-Language' => 'ar'];
 
-    asToken($w['teacherToken'])->withHeaders($ar)->postJson('/api/v1/live/sessions', ['title' => 'x'])
+    asToken($w['teacherToken'])->withHeaders($ar)->postJson('/api/v1/live/sessions', ['title_en' => 'x'])
         ->assertStatus(402)->assertJsonPath('error.code', 'FEATURE_NOT_IN_PLAN')
         ->assertJsonPath('error.message', 'باقتك لا تشمل هذه الميزة (has_live).');
-    asToken($w['teacherToken'])->withHeader('Accept-Language', 'en')->postJson('/api/v1/live/sessions', ['title' => 'x'])
+    asToken($w['teacherToken'])->withHeader('Accept-Language', 'en')->postJson('/api/v1/live/sessions', ['title_en' => 'x'])
         ->assertStatus(402)->assertJsonPath('error.message', 'Your plan does not include this feature (has_live).');
 
     asToken($w['teacherToken'])->withHeaders($ar)->postJson('/api/v1/wallet/adjust', ['student_id' => $w['s1']['id'], 'type' => 'debit', 'amount_cents' => 900])

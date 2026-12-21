@@ -15,12 +15,11 @@ use App\Domain\Team\Models\Group;
 use App\Support\Access;
 use App\Support\ApiResponse;
 use App\Support\Audit;
+use App\Support\FileStorage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\ValidationException;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 final class AssignmentController
 {
@@ -75,7 +74,7 @@ final class AssignmentController
 
         $attributes = collect($data)->except('file')->all() + ['center_id' => $course->center_id, 'teacher_id' => $course->teacher_id];
         if ($request->hasFile('file')) {
-            $attributes['attachment_path'] = $request->file('file')->store('assignments', config('lms.uploads.disk'));
+            $attributes['attachment_path'] = FileStorage::put($request->file('file'), 'assignments');
         }
 
         $assignment = Assignment::create($attributes);
@@ -98,7 +97,7 @@ final class AssignmentController
         }
 
         $data['attachment_url'] = $assignment->attachment_path
-            ? URL::temporarySignedRoute('media.assignment', now()->addMinutes(60), ['assignment' => $assignment->id])
+            ? FileStorage::link($assignment->attachment_path, 'media.assignment', ['assignment' => $assignment->id], now()->addMinutes(60), basename($assignment->attachment_path), null, true)
             : null;
 
         return ApiResponse::success($data);
@@ -142,7 +141,7 @@ final class AssignmentController
         abort_if($existing?->graded_at !== null, 422, 'This assignment was already graded.');
 
         $path = $request->hasFile('file')
-            ? $request->file('file')->store("submissions/{$assignment->id}", config('lms.uploads.disk'))
+            ? FileStorage::put($request->file('file'), "submissions/{$assignment->id}")
             : $existing?->file_path;
 
         $submission = AssignmentSubmission::query()->updateOrCreate(
@@ -164,7 +163,7 @@ final class AssignmentController
         $page = $assignment->submissions()->with('student.user:id,name,slug')->latest('submitted_at')->paginate(ApiResponse::perPage($request));
 
         return ApiResponse::paginated($page, 'submissions', fn (AssignmentSubmission $s) => $s->toArray() + [
-            'file_url' => $s->file_path ? URL::temporarySignedRoute('media.submission', now()->addMinutes(60), ['submission' => $s->id]) : null,
+            'file_url' => $s->file_path ? FileStorage::link($s->file_path, 'media.submission', ['submission' => $s->id], now()->addMinutes(60), basename($s->file_path), null, true) : null,
         ]);
     }
 
@@ -193,7 +192,7 @@ final class AssignmentController
         Access::authorize($user, $submission->assignment, 'exams.grade');
 
         if ($submission->file_path !== null) {
-            Storage::disk(config('lms.uploads.disk'))->delete($submission->file_path);
+            FileStorage::delete($submission->file_path);
         }
         $submission->delete();
         Audit::log($user, 'assignment.submission_deleted', $submission->assignment);
@@ -201,18 +200,18 @@ final class AssignmentController
         return ApiResponse::success(['deleted' => true]);
     }
 
-    public function downloadAttachment(Assignment $assignment): StreamedResponse
+    public function downloadAttachment(Assignment $assignment): Response
     {
         abort_unless($assignment->attachment_path !== null, 404);
 
-        return Storage::disk(config('lms.uploads.disk'))->download($assignment->attachment_path);
+        return FileStorage::serve($assignment->attachment_path, basename($assignment->attachment_path), null, true);
     }
 
-    public function downloadSubmission(AssignmentSubmission $submission): StreamedResponse
+    public function downloadSubmission(AssignmentSubmission $submission): Response
     {
         abort_unless($submission->file_path !== null, 404);
 
-        return Storage::disk(config('lms.uploads.disk'))->download($submission->file_path);
+        return FileStorage::serve($submission->file_path, basename($submission->file_path), null, true);
     }
 
     private function ensureStudentCanSee(Request $request, Assignment $assignment): void

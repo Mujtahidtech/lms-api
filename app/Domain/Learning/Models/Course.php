@@ -17,10 +17,10 @@ class Course extends Model
     use HasBilingual, HasUlids;
 
     /** @var list<string> */
-    protected array $bilingual = ['title', 'description'];
+    protected array $bilingual = ['title', 'description', 'grade_level'];
 
     /** @var list<string> */
-    protected $fillable = ['center_id', 'teacher_id', 'title_ar', 'title_en', 'description_ar', 'description_en', 'grade_level', 'cover_path', 'pricing_type', 'price_cents', 'access_days', 'allow_sibling_discount', 'sibling_discount_percent', 'sequential_lock', 'status', 'published_at'];
+    protected $fillable = ['center_id', 'teacher_id', 'title_ar', 'title_en', 'description_ar', 'description_en', 'grade_level_ar', 'grade_level_en', 'cover_path', 'pricing_type', 'price_cents', 'access_days', 'allow_sibling_discount', 'sibling_discount_percent', 'sequential_lock', 'status', 'published_at'];
 
     /** @return array<string, string> */
     protected function casts(): array

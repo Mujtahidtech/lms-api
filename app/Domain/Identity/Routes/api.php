@@ -17,6 +17,7 @@ Route::prefix('auth')->group(function (): void {
     Route::middleware('auth:sanctum')->group(function (): void {
         Route::post('logout', [AuthController::class, 'logout']);
         Route::get('me', [AuthController::class, 'me']);
+        Route::put('me', [AuthController::class, 'updateProfile'])->middleware('account.active');
         Route::get('devices', [DeviceController::class, 'index']);
         Route::patch('devices/{device}', [DeviceController::class, 'update'])->middleware('account.active');
         Route::delete('devices/{device}', [DeviceController::class, 'destroy'])->middleware('account.active');

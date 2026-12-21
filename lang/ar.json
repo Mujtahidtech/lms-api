@@ -107,5 +107,6 @@
     "Your plan does not include this feature (:feature).": "باقتك لا تشمل هذه الميزة (:feature).",
     "Your subscription is not active.": "اشتراكك غير مفعّل.",
     "correct_index must point to one of the options.": "رقم الاختيار الصحيح يجب أن يشير لأحد الاختيارات.",
-    "course_id does not match the selected unit/chapter/lesson.": "الكورس لا يطابق الوحدة أو الفصل أو الدرس المختار."
+    "course_id does not match the selected unit/chapter/lesson.": "الكورس لا يطابق الوحدة أو الفصل أو الدرس المختار.",
+    "This request must come from the Mujtahid app.": "يجب أن يأتي هذا الطلب من تطبيق مجتهد."
 }

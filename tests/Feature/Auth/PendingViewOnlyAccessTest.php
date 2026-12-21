@@ -6,7 +6,7 @@ use Illuminate\Testing\TestResponse;
 function registerPendingTeacher(): TestResponse
 {
     return test()->postJson('/api/v1/auth/teacher/register', [
-        'name' => 'Pending Teacher', 'mobile' => '01055556666', 'email' => 'u01055556666@lms.test', 'password' => 'Password123!', 'subject' => 'Math',
+        'name' => 'Pending Teacher', 'mobile' => '01055556666', 'email' => 'u01055556666@lms.test', 'password' => 'Password123!', 'subject_en' => 'Math',
     ])->assertCreated();
 }
 
@@ -46,7 +46,7 @@ test('a pending account can read but every write is refused', function (): void 
     }
 
     // Onboarding stays open so the owner can complete the profile while waiting.
-    asToken($token)->putJson('/api/v1/onboarding/teacher', ['subject' => 'رياضيات'])->assertOk();
+    asToken($token)->putJson('/api/v1/onboarding/teacher', ['subject_ar' => 'رياضيات'])->assertOk();
 });
 
 test('approval turns the same token into full access; rejection blocks it', function (): void {

@@ -15,12 +15,12 @@ use App\Domain\Learning\Services\MediaUrlService;
 use App\Support\Access;
 use App\Support\ApiResponse;
 use App\Support\Audit;
+use App\Support\FileStorage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 /** Units, chapters, lessons, lesson assets and progress. */
 final class ContentController
@@ -130,6 +130,47 @@ final class ContentController
         return ApiResponse::success(['lesson' => $lesson], [], 201);
     }
 
+    /**
+     * Lessons of a course in order, optionally for one unit or chapter (?unit_id=, ?chapter_id=, ?type=).
+     * Students see only switched-on lessons, each with is_locked / lock_reason / is_completed / watched_percentage.
+     */
+    public function lessons(Request $request, Course $course): JsonResponse
+    {
+        $filters = $request->validate([
+            'unit_id' => ['nullable', 'string'],
+            'chapter_id' => ['nullable', 'string'],
+            'type' => ['nullable', 'string', 'max:30'],
+        ]);
+
+        return $this->listLessons($request, $course, $filters);
+    }
+
+    public function unitLessons(Request $request, Unit $unit): JsonResponse
+    {
+        return $this->listLessons($request, $unit->course, ['unit_id' => $unit->id]);
+    }
+
+    public function chapterLessons(Request $request, Chapter $chapter): JsonResponse
+    {
+        return $this->listLessons($request, $chapter->unit->course, ['chapter_id' => $chapter->id]);
+    }
+
+    /** Files of a lesson with a playback / download link each. Locked lessons are refused like GET lessons/{lesson}. */
+    public function assets(Request $request, Lesson $lesson, MediaUrlService $media): JsonResponse
+    {
+        $user = $request->user();
+        $access = $this->access->lessonAccess($user, $lesson);
+        if (! $access['allowed']) {
+            return ApiResponse::error($access['code'] ?? 'FORBIDDEN', $access['message'] ?? 'Forbidden.', [], 403);
+        }
+
+        return ApiResponse::success([
+            'assets' => $lesson->assets()->oldest()->get()->map(fn (LessonAsset $asset) => $asset->toArray() + [
+                'playback' => $media->playback($asset, $user),
+            ]),
+        ]);
+    }
+
     public function showLesson(Request $request, Lesson $lesson): JsonResponse
     {
         $user = $request->user();
@@ -165,7 +206,7 @@ final class ContentController
         Access::authorize($request->user(), $lesson->course, 'courses.manage');
         foreach ($lesson->assets as $asset) {
             if ($asset->file_path) {
-                Storage::disk(config('lms.uploads.disk'))->delete($asset->file_path);
+                FileStorage::delete($asset->file_path);
             }
         }
         $lesson->delete();
@@ -203,6 +244,46 @@ final class ContentController
         ]);
     }
 
+    /** @param  array<string, mixed>  $filters */
+    private function listLessons(Request $request, Course $course, array $filters): JsonResponse
+    {
+        $user = $request->user();
+        abort_unless($this->access->canView($user, $course), 403, 'This action is unauthorized.');
+        $student = $this->access->student($user);
+
+        $lessons = $course->lessons()
+            ->when($student, fn ($q) => $q->where('is_active', true)
+                ->whereHas('unit', fn ($u) => $u->where('is_active', true))
+                ->where(fn ($q) => $q->whereNull('chapter_id')->orWhereHas('chapter', fn ($c) => $c->where('is_active', true))))
+            ->when($filters['unit_id'] ?? null, fn ($q, $id) => $q->where('unit_id', $id))
+            ->when($filters['chapter_id'] ?? null, fn ($q, $id) => $q->where('chapter_id', $id))
+            ->when($filters['type'] ?? null, fn ($q, $type) => $q->where('type', $type))
+            ->withCount('assets')
+            ->orderBy('sort')
+            ->get();
+
+        $completed = $student ? $this->access->completedLessonIds($student, $course) : [];
+        $progress = $student
+            ? LessonProgress::query()->where('student_id', $student->id)->whereIn('lesson_id', $lessons->pluck('id'))->get()->keyBy('lesson_id')
+            : collect();
+
+        return ApiResponse::success([
+            'course_id' => $course->id,
+            'lessons' => $lessons->map(function (Lesson $lesson) use ($user, $student, $course, $completed, $progress): array {
+                $row = collect($lesson->toArray())->except(['content_ar', 'content_en', 'content'])->all();
+                if ($student) {
+                    $access = $this->access->lessonAccess($user, $lesson->setRelation('course', $course));
+                    $row['is_locked'] = ! $access['allowed'];
+                    $row['lock_reason'] = $access['code'] ?? null;
+                    $row['is_completed'] = in_array($lesson->id, $completed, true);
+                    $row['watched_percentage'] = $progress->get($lesson->id)->watched_percentage ?? 0;
+                }
+
+                return $row;
+            })->values(),
+        ]);
+    }
+
     // ---------- Assets ----------
 
     public function storeAsset(Request $request, Lesson $lesson): JsonResponse
@@ -214,7 +295,7 @@ final class ContentController
             'type' => ['required', Rule::in(['video', 'pdf', 'file', 'image'])],
             'file' => ['nullable', 'file', "max:{$maxKb}", 'required_without_all:external_url,video_id'],
             'external_url' => ['nullable', 'url', 'max:2048'],
-            'video_provider' => ['nullable', Rule::in(['local', 'youtube', 'bunny', 'vdocipher', 'external'])],
+            'video_provider' => ['nullable', Rule::in(['local', 'r2', 'youtube', 'bunny', 'vdocipher', 'external'])],
             'video_id' => ['nullable', 'string', 'max:255'],
             'duration_seconds' => ['nullable', 'integer', 'min:0'],
         ]);
@@ -223,18 +304,23 @@ final class ContentController
         if ($request->hasFile('file')) {
             $file = $request->file('file');
             $attributes += [
-                'file_path' => $file->store("lessons/{$lesson->id}", config('lms.uploads.disk')),
+                'file_path' => FileStorage::put($file, "lessons/{$lesson->id}"),
                 'original_name' => $file->getClientOriginalName(),
                 'mime' => $file->getMimeType(),
                 'size_bytes' => $file->getSize(),
-                'video_provider' => $data['type'] === 'video' ? 'local' : ($data['video_provider'] ?? null),
+                'video_provider' => $data['type'] === 'video' ? (FileStorage::isRemote() ? 'r2' : 'local') : ($data['video_provider'] ?? null),
             ];
         }
 
         $asset = $lesson->assets()->create($attributes);
         Audit::log($request->user(), 'lesson.asset.created', $asset);
 
-        return ApiResponse::success(['asset' => $asset], [], 201);
+        // The file is private: the uploader gets a short-lived playback link to check it right away.
+        // Students get theirs from GET lessons/{lesson}/assets/{asset}/signed-url after the access checks.
+        return ApiResponse::success([
+            'asset' => $asset,
+            'playback' => app(MediaUrlService::class)->playback($asset, $request->user()),
+        ], [], 201);
     }
 
     public function destroyAsset(Request $request, Lesson $lesson, LessonAsset $asset): JsonResponse
@@ -243,7 +329,7 @@ final class ContentController
         abort_unless($asset->lesson_id === $lesson->id, 404, 'Resource not found.');
 
         if ($asset->file_path) {
-            Storage::disk(config('lms.uploads.disk'))->delete($asset->file_path);
+            FileStorage::delete($asset->file_path);
         }
         $asset->delete();
 
@@ -261,21 +347,15 @@ final class ContentController
         return ApiResponse::success(['playback' => $media->playback($asset, $request->user())]);
     }
 
-    /** Signed route: streams a local file (supports HTTP range for video seeking). */
-    public function stream(Request $request, LessonAsset $asset): StreamedResponse
+    /**
+     * Signed route. R2: redirects to a presigned link (R2 serves HTTP range requests for video seeking).
+     * Local disk: streams the file.
+     */
+    public function stream(LessonAsset $asset): Response
     {
         abort_unless($asset->file_path !== null, 404);
-        $disk = Storage::disk(config('lms.uploads.disk'));
-        abort_unless($disk->exists($asset->file_path), 404);
 
-        $headers = [
-            'Content-Type' => $asset->mime ?? 'application/octet-stream',
-            'Content-Disposition' => 'inline; filename="'.addslashes($asset->original_name ?? basename($asset->file_path)).'"',
-            'Cache-Control' => 'private, no-store',
-            'X-Viewer' => (string) $request->query('viewer'),
-        ];
-
-        return $disk->response($asset->file_path, $asset->original_name, $headers);
+        return FileStorage::serve($asset->file_path, $asset->original_name, $asset->mime);
     }
 
     /** @return array<string, mixed> */

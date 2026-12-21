@@ -33,5 +33,6 @@
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
         <env name="MUJTAHID_ADMIN_SECRET" value="test-admin-secret"/>
+        <env name="LMS_UPLOAD_DISK" value="local"/>
     </php>
 </phpunit>

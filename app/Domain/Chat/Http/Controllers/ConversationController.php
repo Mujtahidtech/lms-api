@@ -17,12 +17,12 @@ use App\Domain\Team\Models\Group;
 use App\Models\User;
 use App\Support\Access;
 use App\Support\ApiResponse;
+use App\Support\FileStorage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 final class ConversationController
 {
@@ -209,7 +209,7 @@ final class ConversationController
             ->whereIn('message_id', Message::withTrashed()->select('id')->where('conversation_id', $conversation->id))
             ->pluck('file_path')
             ->all();
-        Storage::disk(config('lms.uploads.disk'))->delete($paths);
+        FileStorage::delete($paths);
         $conversation->delete();
 
         return ApiResponse::success(['deleted' => true]);
@@ -226,15 +226,9 @@ final class ConversationController
     }
 
     /** Signed route for chat attachments. */
-    public function attachment(MessageAttachment $attachment): StreamedResponse
+    public function attachment(MessageAttachment $attachment): Response
     {
-        $disk = Storage::disk(config('lms.uploads.disk'));
-        abort_unless($disk->exists($attachment->file_path), 404);
-
-        return $disk->response($attachment->file_path, $attachment->original_name, [
-            'Content-Type' => $attachment->mime ?? 'application/octet-stream',
-            'Cache-Control' => 'private, no-store',
-        ]);
+        return FileStorage::serve($attachment->file_path, $attachment->original_name, $attachment->mime);
     }
 
     private function authorizeAccess(Request $request, Conversation $conversation): void

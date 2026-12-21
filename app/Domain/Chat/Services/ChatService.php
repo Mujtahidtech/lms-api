@@ -18,6 +18,7 @@ use App\Domain\Team\Models\Group;
 use App\Domain\Tenancy\Models\Teacher;
 use App\Models\User;
 use App\Support\Access;
+use App\Support\FileStorage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -137,7 +138,7 @@ final class ChatService
                         str_starts_with($mime, 'audio/') => 'voice',
                         default => 'file',
                     },
-                    'file_path' => $file->store("chat/{$conversation->id}", config('lms.uploads.disk')),
+                    'file_path' => FileStorage::put($file, "chat/{$conversation->id}"),
                     'original_name' => $file->getClientOriginalName(),
                     'mime' => $mime,
                     'size_bytes' => $file->getSize(),

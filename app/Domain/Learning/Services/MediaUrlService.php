@@ -6,10 +6,11 @@ namespace App\Domain\Learning\Services;
 
 use App\Domain\Learning\Models\LessonAsset;
 use App\Models\User;
-use Illuminate\Support\Facades\URL;
+use App\Support\FileStorage;
 
 /**
- * Builds short-lived playback URLs. "local" files are streamed through a signed route.
+ * Builds short-lived playback URLs. Files on R2 get a presigned R2 link (played straight from
+ * Cloudflare, with range requests for seeking); files on the local disk go through a signed route.
  * Bunny / VdoCipher drivers can be added here later without changing callers.
  */
 final class MediaUrlService
@@ -21,7 +22,7 @@ final class MediaUrlService
         $expiresAt = now()->addMinutes($minutes);
 
         $url = match (true) {
-            $asset->file_path !== null => URL::temporarySignedRoute('media.asset', $expiresAt, ['asset' => $asset->id, 'viewer' => $viewer->id]),
+            $asset->file_path !== null => FileStorage::link($asset->file_path, 'media.asset', ['asset' => $asset->id, 'viewer' => $viewer->id], $expiresAt, $asset->original_name, $asset->mime),
             default => $asset->external_url,
         };
 

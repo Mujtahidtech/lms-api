@@ -17,15 +17,19 @@ final class RegisterSupervisorAction
     /**
      * Create a supervisor account with full platform permissions.
      *
-     * @param  array{name: string, email: string, password: string}  $data
+     * @param  array{name: string, email: string, password: string, mobile?: ?string, governorate_ar?: ?string, governorate_en?: ?string, locale?: ?string}  $data
      * @return array{user: User, token: string}
      */
     public function execute(array $data): array
     {
         return DB::transaction(function () use ($data): array {
             $user = User::create([
-                'name' => $data['name'],
+                'name' => trim($data['name']),
                 'email' => strtolower(trim($data['email'])),
+                'mobile' => isset($data['mobile']) && $data['mobile'] !== '' ? trim($data['mobile']) : null,
+                'governorate_ar' => $data['governorate_ar'] ?? null,
+                'governorate_en' => $data['governorate_en'] ?? null,
+                'locale' => $data['locale'] ?? 'ar',
                 'password' => $data['password'],
                 'role' => UserRole::Supervisor,
                 'status' => AccountStatus::Active,

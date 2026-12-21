@@ -8,6 +8,7 @@ use App\Domain\Assessments\Models\Question;
 use App\Domain\Assessments\Models\QuestionBank;
 use App\Support\Access;
 use App\Support\ApiResponse;
+use App\Support\FileStorage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -36,7 +37,8 @@ final class QuestionBankController
         $data = $request->validate([
             'title_ar' => ['required', 'string', 'max:255'],
             'title_en' => ['nullable', 'string', 'max:255'],
-            'subject' => ['nullable', 'string', 'max:120'],
+            'subject_ar' => ['nullable', 'string', 'max:120'],
+            'subject_en' => ['nullable', 'string', 'max:120'],
             'teacher_id' => ['nullable', 'string'],
         ]);
         [$centerId, $teacherId] = Access::ownership($user, $data['teacher_id'] ?? null, teacherRequired: false);
@@ -58,7 +60,8 @@ final class QuestionBankController
         $bank->update($request->validate([
             'title_ar' => ['sometimes', 'string', 'max:255'],
             'title_en' => ['nullable', 'string', 'max:255'],
-            'subject' => ['nullable', 'string', 'max:120'],
+            'subject_ar' => ['nullable', 'string', 'max:120'],
+            'subject_en' => ['nullable', 'string', 'max:120'],
         ]));
 
         return ApiResponse::success(['bank' => $bank->fresh()]);
@@ -161,7 +164,7 @@ final class QuestionBankController
     {
         $attributes = collect($data)->except(['options', 'correct_index', 'image'])->all();
         if ($request->hasFile('image')) {
-            $attributes['image_path'] = $request->file('image')->store('questions', config('lms.uploads.disk'));
+            $attributes['image_path'] = FileStorage::put($request->file('image'), 'questions');
         }
 
         return $attributes;

@@ -12,6 +12,7 @@ use App\Domain\Tenancy\Http\Resources\TeacherResource;
 use App\Domain\Tenancy\Models\Center;
 use App\Domain\Tenancy\Models\Teacher;
 use App\Support\ApiResponse;
+use App\Support\Bilingual;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -25,7 +26,7 @@ final class CenterManagementController
     ): JsonResponse {
         Gate::authorize('manageTeachers', $center);
 
-        /** @var array{name: string, mobile: string, email?: ?string, password: string, governorate?: ?string, subject: string, grade_levels?: ?list<string>} $validated */
+        /** @var array{name: string, mobile: string, email?: ?string, password: string, governorate_ar?: ?string, governorate_en?: ?string, subject_ar?: ?string, subject_en?: ?string, grade_levels_ar?: ?list<string>, grade_levels_en?: ?list<string>} $validated */
         $validated = $request->validated();
         $teacher = $action->execute($request->user(), $center, $validated);
 
@@ -85,17 +86,13 @@ final class CenterManagementController
 
         $data = $request->validate([
             'name' => ['sometimes', 'string', 'max:255'],
-            'subject' => ['sometimes', 'string', 'max:120'],
-            'grade_levels' => ['nullable', 'array'],
-            'grade_levels.*' => ['string', 'max:100'],
+            ...Bilingual::rules(['subject'], 120),
+            ...Bilingual::listRules(['grade_levels']),
             'password' => ['sometimes', 'string', 'min:8'],
             'status' => ['sometimes', 'in:active,suspended'],
         ]);
 
-        $teacher->update(array_filter([
-            'subject' => $data['subject'] ?? null,
-            'grade_levels' => $data['grade_levels'] ?? null,
-        ], fn ($v) => $v !== null));
+        $teacher->update(Bilingual::pick($data, ['subject', 'grade_levels']));
         $teacher->user->update(array_intersect_key($data, array_flip(['name', 'password', 'status'])));
         if (($data['status'] ?? null) === 'suspended') {
             $teacher->user->tokens()->delete();

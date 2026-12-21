@@ -205,7 +205,8 @@ final class CourseController
             'title_en' => ['nullable', 'string', 'max:255'],
             'description_ar' => ['nullable', 'string'],
             'description_en' => ['nullable', 'string'],
-            'grade_level' => ['nullable', 'string', 'max:100'],
+            'grade_level_ar' => ['nullable', 'string', 'max:100'],
+            'grade_level_en' => ['nullable', 'string', 'max:100'],
             'pricing_type' => [$req, Rule::in(['free', 'monthly', 'full_course'])],
             // On update, price_cents is only required when pricing_type is being changed to a paid type.
             'price_cents' => ['nullable', 'integer', 'min:0', $creating

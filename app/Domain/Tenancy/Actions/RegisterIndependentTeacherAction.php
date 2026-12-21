@@ -18,7 +18,7 @@ final class RegisterIndependentTeacherAction
     /**
      * Register a standalone independent teacher in pending status awaiting supervisor approval.
      *
-     * @param  array{name: string, email: string, mobile?: ?string, password: string, governorate?: ?string, subject?: ?string, grade_levels?: ?list<string>, approx_students_count?: ?int}  $data
+     * @param  array{name: string, email: string, mobile?: ?string, password: string, governorate_ar?: ?string, governorate_en?: ?string, locale?: ?string, subject_ar?: ?string, subject_en?: ?string, grade_levels_ar?: ?list<string>, grade_levels_en?: ?list<string>, approx_students_count?: ?int}  $data
      */
     public function execute(array $data): Teacher
     {
@@ -28,7 +28,9 @@ final class RegisterIndependentTeacherAction
                 'mobile' => isset($data['mobile']) && $data['mobile'] !== '' ? trim($data['mobile']) : null,
                 'email' => strtolower(trim($data['email'])),
                 'password' => $data['password'],
-                'governorate' => $data['governorate'] ?? null,
+                'governorate_ar' => $data['governorate_ar'] ?? null,
+                'governorate_en' => $data['governorate_en'] ?? null,
+                'locale' => $data['locale'] ?? 'ar',
                 'role' => UserRole::Teacher,
                 'status' => AccountStatus::Pending,
             ]);
@@ -39,8 +41,10 @@ final class RegisterIndependentTeacherAction
                 'user_id' => $user->id,
                 'center_id' => null,
                 'is_independent' => true,
-                'subject' => isset($data['subject']) ? trim($data['subject']) : null,
-                'grade_levels' => $data['grade_levels'] ?? [],
+                'subject_ar' => isset($data['subject_ar']) ? trim($data['subject_ar']) : null,
+                'subject_en' => isset($data['subject_en']) ? trim($data['subject_en']) : null,
+                'grade_levels_ar' => $data['grade_levels_ar'] ?? [],
+                'grade_levels_en' => $data['grade_levels_en'] ?? [],
                 'approx_students_count' => $data['approx_students_count'] ?? null,
             ]);
 

@@ -18,7 +18,7 @@ final class RegisterCenterAction
     /**
      * Register a new center account in pending status awaiting supervisor approval.
      *
-     * @param  array{name: string, email: string, mobile?: ?string, password: string, governorate?: ?string, approx_teachers_count?: ?int, address?: ?string}  $data
+     * @param  array{name: string, email: string, mobile?: ?string, password: string, governorate_ar?: ?string, governorate_en?: ?string, locale?: ?string, approx_teachers_count?: ?int, address_ar?: ?string, address_en?: ?string}  $data
      */
     public function execute(array $data): Center
     {
@@ -28,7 +28,9 @@ final class RegisterCenterAction
                 'mobile' => isset($data['mobile']) && $data['mobile'] !== '' ? trim($data['mobile']) : null,
                 'email' => strtolower(trim($data['email'])),
                 'password' => $data['password'],
-                'governorate' => $data['governorate'] ?? null,
+                'governorate_ar' => $data['governorate_ar'] ?? null,
+                'governorate_en' => $data['governorate_en'] ?? null,
+                'locale' => $data['locale'] ?? 'ar',
                 'role' => UserRole::Center,
                 'status' => AccountStatus::Pending,
             ]);
@@ -38,7 +40,8 @@ final class RegisterCenterAction
             $center = Center::create([
                 'user_id' => $user->id,
                 'name' => trim($data['name']),
-                'address' => $data['address'] ?? null,
+                'address_ar' => $data['address_ar'] ?? null,
+                'address_en' => $data['address_en'] ?? null,
                 'approx_teachers_count' => $data['approx_teachers_count'] ?? null,
             ]);
 

@@ -64,7 +64,7 @@ test('students CRUD, password reset, import and export', function (): void {
 test('center can edit and remove its teachers', function (): void {
     $w = lmsWorld();
 
-    asToken($w['centerToken'])->putJson("/api/v1/centers/{$w['centerId']}/teachers/{$w['centerTeacherId']}", ['subject' => 'Physics'])
+    asToken($w['centerToken'])->putJson("/api/v1/centers/{$w['centerId']}/teachers/{$w['centerTeacherId']}", ['subject_en' => 'Physics'])
         ->assertOk()->assertJsonPath('data.teacher.subject', 'Physics');
     asToken($w['teacherToken'])->deleteJson("/api/v1/centers/{$w['centerId']}/teachers/{$w['centerTeacherId']}")->assertForbidden();
     asToken($w['centerToken'])->deleteJson("/api/v1/centers/{$w['centerId']}/teachers/{$w['centerTeacherId']}")->assertOk();

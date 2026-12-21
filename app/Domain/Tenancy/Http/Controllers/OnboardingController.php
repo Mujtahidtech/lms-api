@@ -8,6 +8,7 @@ use App\Domain\Identity\Enums\UserRole;
 use App\Domain\Tenancy\Http\Resources\CenterResource;
 use App\Domain\Tenancy\Http\Resources\TeacherResource;
 use App\Support\ApiResponse;
+use App\Support\Bilingual;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -20,26 +21,22 @@ final class OnboardingController
 
         $data = $request->validate([
             'name' => ['sometimes', 'string', 'max:255'],
-            'address' => ['nullable', 'string', 'max:255'],
-            'governorate' => ['nullable', 'string', 'max:100'],
+            ...Bilingual::rules(['address']),
+            ...Bilingual::rules(['governorate'], 100),
             'approx_teachers_count' => ['nullable', 'integer', 'min:0', 'max:100000'],
-            'grade_levels' => ['nullable', 'array'],
-            'grade_levels.*' => ['string', 'max:100'],
+            ...Bilingual::listRules(['grade_levels']),
             'student_device_limit' => ['nullable', 'integer', 'min:1', 'max:10'],
             'locale' => ['nullable', 'in:ar,en'],
         ]);
 
-        $user->center->update(array_filter([
+        $user->center->update(Bilingual::pick($data, ['address', 'grade_levels']) + array_filter([
             'name' => $data['name'] ?? null,
-            'address' => $data['address'] ?? null,
             'approx_teachers_count' => $data['approx_teachers_count'] ?? null,
-            'grade_levels' => $data['grade_levels'] ?? null,
             'student_device_limit' => $data['student_device_limit'] ?? null,
             'onboarding_completed_at' => now(),
         ], fn ($v) => $v !== null));
 
-        $user->update(array_filter([
-            'governorate' => $data['governorate'] ?? null,
+        $user->update(Bilingual::pick($data, ['governorate']) + array_filter([
             'locale' => $data['locale'] ?? null,
         ], fn ($v) => $v !== null));
 
@@ -52,25 +49,21 @@ final class OnboardingController
         abort_unless($user->role === UserRole::Teacher && $user->teacher, 403, 'Only teachers can complete teacher onboarding.');
 
         $data = $request->validate([
-            'subject' => ['sometimes', 'string', 'max:120'],
-            'grade_levels' => ['nullable', 'array'],
-            'grade_levels.*' => ['string', 'max:100'],
-            'governorate' => ['nullable', 'string', 'max:100'],
+            ...Bilingual::rules(['subject'], 120),
+            ...Bilingual::listRules(['grade_levels']),
+            ...Bilingual::rules(['governorate'], 100),
             'approx_students_count' => ['nullable', 'integer', 'min:0', 'max:1000000'],
             'student_device_limit' => ['nullable', 'integer', 'min:1', 'max:10'],
             'locale' => ['nullable', 'in:ar,en'],
         ]);
 
-        $user->teacher->update(array_filter([
-            'subject' => $data['subject'] ?? null,
-            'grade_levels' => $data['grade_levels'] ?? null,
+        $user->teacher->update(Bilingual::pick($data, ['subject', 'grade_levels']) + array_filter([
             'approx_students_count' => $data['approx_students_count'] ?? null,
             'student_device_limit' => $data['student_device_limit'] ?? null,
             'onboarding_completed_at' => now(),
         ], fn ($v) => $v !== null));
 
-        $user->update(array_filter([
-            'governorate' => $data['governorate'] ?? null,
+        $user->update(Bilingual::pick($data, ['governorate']) + array_filter([
             'locale' => $data['locale'] ?? null,
         ], fn ($v) => $v !== null));
 

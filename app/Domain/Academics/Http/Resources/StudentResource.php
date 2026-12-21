@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Academics\Http\Resources;
 
 use App\Domain\Academics\Models\Student;
+use App\Support\Bilingual;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -29,6 +30,7 @@ final class StudentResource extends JsonResource
                 'name' => $this->user->name,
                 'slug' => $this->user->slug,
                 'mobile' => $this->user->mobile,
+                ...Bilingual::present($this->user, 'governorate'),
                 'email' => $this->user->email,
                 'status' => $this->user->status->value,
             ] : null),
@@ -39,7 +41,7 @@ final class StudentResource extends JsonResource
             'teacher' => $this->whenLoaded('teacher', fn () => $this->teacher ? [
                 'id' => $this->teacher->id,
                 'name' => $this->teacher->user?->name,
-                'subject' => $this->teacher->subject,
+                ...Bilingual::present($this->teacher, 'subject'),
             ] : null),
         ];
     }

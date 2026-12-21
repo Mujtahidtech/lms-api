@@ -6,7 +6,7 @@ test('onboarding saves the profile and me shows the subscription', function (): 
     $w = lmsWorld();
 
     asToken($w['teacherToken'])->putJson('/api/v1/onboarding/teacher', [
-        'subject' => 'Mathematics', 'grade_levels' => ['3 ثانوي'], 'student_device_limit' => 2,
+        'subject_en' => 'Mathematics', 'grade_levels_ar' => ['3 ثانوي'], 'student_device_limit' => 2,
     ])->assertOk()->assertJsonPath('data.teacher.subject', 'Mathematics')->assertJsonPath('data.teacher.student_device_limit', 2);
 
     asToken($w['teacherToken'])->withHeader('Accept-Language', 'en')->getJson('/api/v1/auth/me')
@@ -16,7 +16,7 @@ test('onboarding saves the profile and me shows the subscription', function (): 
         ->assertJsonPath('data.subscription.subscription.status', 'active')
         ->assertJsonPath('data.subscription.features.has_exams', true);
 
-    asToken($w['centerToken'])->putJson('/api/v1/onboarding/center', ['name' => 'Al Nour', 'address' => 'Cairo'])
+    asToken($w['centerToken'])->putJson('/api/v1/onboarding/center', ['name' => 'Al Nour', 'address_en' => 'Cairo'])
         ->assertOk()->assertJsonPath('data.center.name', 'Al Nour')->assertJsonMissingPath('data.center.name_en');
 });
 

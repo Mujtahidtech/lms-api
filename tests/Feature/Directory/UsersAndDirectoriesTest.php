@@ -28,7 +28,7 @@ test('supervisor can list all four non-supervisor roles with filters and directo
         'name' => 'Center Teacher 1',
         'mobile' => '01010000002', 'email' => 'u01010000002@lms.test',
         'password' => 'Password123!',
-        'subject' => 'Arabic',
+        'subject_en' => 'Arabic',
     ])->assertCreated();
     $ct1Id = $ct1->json('data.teacher.id');
     $ct1Token = $this->postJson('/api/v1/auth/login', ['email' => 'u01010000002@lms.test', 'password' => 'Password123!'])->json('data.token');
@@ -38,8 +38,8 @@ test('supervisor can list all four non-supervisor roles with filters and directo
         'name' => 'Independent Teacher 1',
         'mobile' => '01010000003', 'email' => 'u01010000003@lms.test',
         'password' => 'Password123!',
-        'governorate' => 'Alexandria',
-        'subject' => 'English',
+        'governorate_en' => 'Alexandria',
+        'subject_en' => 'English',
     ])->assertCreated();
     asToken($adminToken)->postJson('/api/v1/admin/accounts/'.$it1->json('data.teacher.user_id').'/approve')->assertOk();
     $it1Id = $it1->json('data.teacher.id');

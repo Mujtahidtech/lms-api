@@ -55,9 +55,9 @@ test('center registration starts pending with view-only login until supervisor a
         'mobile' => '01011112222',
         'email' => 'center@example.com',
         'password' => 'Password123!',
-        'governorate' => 'Cairo',
+        'governorate_en' => 'Cairo',
         'approx_teachers_count' => 12,
-        'address' => 'Nasr City, Cairo',
+        'address_en' => 'Nasr City, Cairo',
     ]);
 
     $register->assertCreated()
@@ -98,9 +98,9 @@ test('independent teacher registration requires approval and rejected accounts c
         'mobile' => '01022223333',
         'email' => 'karim@example.com',
         'password' => 'Password123!',
-        'governorate' => 'Giza',
-        'subject' => 'Physics',
-        'grade_levels' => ['grade_10', 'grade_11'],
+        'governorate_en' => 'Giza',
+        'subject_en' => 'Physics',
+        'grade_levels_en' => ['grade_10', 'grade_11'],
         'approx_students_count' => 150,
     ]);
 
@@ -152,8 +152,8 @@ test('center and independent teacher can create students and guardians with gene
             'name' => 'Mrs. Sara Ali',
             'mobile' => '01044445555', 'email' => 'u01044445555@lms.test',
             'password' => 'Password123!',
-            'subject' => 'Chemistry',
-            'grade_levels' => ['grade_12'],
+            'subject_en' => 'Chemistry',
+            'grade_levels_en' => ['grade_12'],
         ])->assertCreated();
     $centerTeacherId = $centerTeacherRes->json('data.teacher.id');
 
@@ -162,7 +162,7 @@ test('center and independent teacher can create students and guardians with gene
         'name' => 'Mr. Tarek Solo',
         'mobile' => '01055556666', 'email' => 'u01055556666@lms.test',
         'password' => 'Password123!',
-        'subject' => 'Math',
+        'subject_en' => 'Math',
     ])->assertCreated();
     asToken($admin['token'])->postJson('/api/v1/admin/accounts/'.$indepRes->json('data.teacher.user_id').'/approve')->assertOk();
     $indepToken = $this->postJson('/api/v1/auth/login', ['email' => 'u01055556666@lms.test', 'password' => 'Password123!'])->json('data.token');

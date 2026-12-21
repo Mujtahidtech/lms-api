@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\Chat\Models;
 
+use App\Support\FileStorage;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Facades\URL;
 
 class MessageAttachment extends Model
 {
@@ -36,6 +36,8 @@ class MessageAttachment extends Model
 
     public function getUrlAttribute(): string
     {
-        return URL::temporarySignedRoute('media.chat', now()->addMinutes((int) config('lms.video.signed_url_minutes', 120)), ['attachment' => $this->id]);
+        $expiresAt = now()->addMinutes((int) config('lms.video.signed_url_minutes', 120));
+
+        return FileStorage::link($this->file_path, 'media.chat', ['attachment' => $this->id], $expiresAt, $this->original_name, $this->mime);
     }
 }

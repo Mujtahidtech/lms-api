@@ -14,10 +14,10 @@ class QuestionBank extends Model
     use HasBilingual, HasUlids;
 
     /** @var list<string> */
-    protected array $bilingual = ['title'];
+    protected array $bilingual = ['title', 'subject'];
 
     /** @var list<string> */
-    protected $fillable = ['center_id', 'teacher_id', 'title_ar', 'title_en', 'subject', 'is_active'];
+    protected $fillable = ['center_id', 'teacher_id', 'title_ar', 'title_en', 'subject_ar', 'subject_en', 'is_active'];
 
     /** @return array<string, string> */
     protected function casts(): array

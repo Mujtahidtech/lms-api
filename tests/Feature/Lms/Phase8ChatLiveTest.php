@@ -75,7 +75,7 @@ test('live session: create for a group, start, join with attendance, end', funct
     asToken($w['teacherToken'])->postJson("/api/v1/groups/{$group}/members", ['student_ids' => [$w['s1']['id']]])->assertOk();
     $student = lmsStudentToken($w['s1']);
 
-    $session = asToken($w['teacherToken'])->postJson('/api/v1/live/sessions', ['title' => 'مراجعة ليلة الامتحان', 'group_id' => $group])
+    $session = asToken($w['teacherToken'])->postJson('/api/v1/live/sessions', ['title_ar' => 'مراجعة ليلة الامتحان', 'group_id' => $group])
         ->assertCreated()->assertJsonPath('data.session.provider', 'jitsi')->json('data.session.id');
 
     asToken($student)->postJson("/api/v1/live/sessions/{$session}/join")->assertUnprocessable();
@@ -98,5 +98,5 @@ test('live session: create for a group, start, join with attendance, end', funct
 
 test('live sessions need has_live in the plan', function (): void {
     $w = lmsWorld(['has_live' => false]);
-    asToken($w['teacherToken'])->postJson('/api/v1/live/sessions', ['title' => 'x'])->assertStatus(402);
+    asToken($w['teacherToken'])->postJson('/api/v1/live/sessions', ['title_en' => 'x'])->assertStatus(402);
 });
