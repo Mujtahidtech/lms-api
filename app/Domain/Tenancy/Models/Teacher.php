@@ -6,6 +6,7 @@ namespace App\Domain\Tenancy\Models;
 
 use App\Domain\Academics\Models\Student;
 use App\Models\User;
+use App\Support\Concerns\HidesWhenUserDeleted;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
@@ -14,15 +15,19 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Teacher extends Model
 {
-    use HasUlids;
+    use HasUlids, HidesWhenUserDeleted;
 
     /** @var list<string> */
     protected $fillable = [
         'user_id',
         'center_id',
         'is_independent',
-        'subject',
-        'grade_levels',
+        'subject_ar',
+        'subject_en',
+        'student_device_limit',
+        'onboarding_completed_at',
+        'grade_levels_ar',
+        'grade_levels_en',
         'approx_students_count',
         'approved_by',
         'approved_at',
@@ -34,9 +39,12 @@ class Teacher extends Model
     {
         return [
             'is_independent' => 'boolean',
-            'grade_levels' => 'array',
+            'grade_levels_ar' => 'array',
+            'grade_levels_en' => 'array',
             'approx_students_count' => 'integer',
             'approved_at' => 'datetime',
+            'student_device_limit' => 'integer',
+            'onboarding_completed_at' => 'datetime',
         ];
     }
 

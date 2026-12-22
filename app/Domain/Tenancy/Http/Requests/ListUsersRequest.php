@@ -22,6 +22,7 @@ final class ListUsersRequest extends FormRequest
         return [
             'role' => ['nullable', 'string', Rule::in(UserRole::directoryValues())],
             'status' => ['nullable', 'string', Rule::in(array_map(fn (AccountStatus $s): string => $s->value, AccountStatus::cases()))],
+            'trashed' => ['nullable', 'string', Rule::in(['only', 'with'])],
             'search' => ['nullable', 'string', 'max:100'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ];

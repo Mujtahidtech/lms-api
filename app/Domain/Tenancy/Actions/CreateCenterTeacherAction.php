@@ -19,17 +19,18 @@ final class CreateCenterTeacherAction
     /**
      * Create an active teacher belonging to a specific center.
      *
-     * @param  array{name: string, mobile: string, email?: ?string, password: string, governorate?: ?string, subject: string, grade_levels?: ?list<string>}  $data
+     * @param  array{name: string, email: string, mobile?: ?string, password: string, governorate_ar?: ?string, governorate_en?: ?string, subject_ar?: ?string, subject_en?: ?string, grade_levels_ar?: ?list<string>, grade_levels_en?: ?list<string>}  $data
      */
     public function execute(User $actor, Center $center, array $data): Teacher
     {
         return DB::transaction(function () use ($actor, $center, $data): Teacher {
             $user = User::create([
                 'name' => trim($data['name']),
-                'mobile' => trim($data['mobile']),
-                'email' => isset($data['email']) && $data['email'] !== '' ? strtolower(trim($data['email'])) : null,
+                'mobile' => isset($data['mobile']) && $data['mobile'] !== '' ? trim($data['mobile']) : null,
+                'email' => strtolower(trim($data['email'])),
                 'password' => $data['password'],
-                'governorate' => $data['governorate'] ?? $center->user?->governorate,
+                'governorate_ar' => $data['governorate_ar'] ?? $center->user?->governorate_ar,
+                'governorate_en' => $data['governorate_en'] ?? $center->user?->governorate_en,
                 'role' => UserRole::Teacher,
                 'status' => AccountStatus::Active,
             ]);
@@ -40,8 +41,10 @@ final class CreateCenterTeacherAction
                 'user_id' => $user->id,
                 'center_id' => $center->id,
                 'is_independent' => false,
-                'subject' => trim($data['subject']),
-                'grade_levels' => $data['grade_levels'] ?? [],
+                'subject_ar' => isset($data['subject_ar']) ? trim($data['subject_ar']) : null,
+                'subject_en' => isset($data['subject_en']) ? trim($data['subject_en']) : null,
+                'grade_levels_ar' => $data['grade_levels_ar'] ?? [],
+                'grade_levels_en' => $data['grade_levels_en'] ?? [],
                 'approved_by' => $actor->id,
                 'approved_at' => now(),
             ]);

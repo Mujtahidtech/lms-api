@@ -25,6 +25,10 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {
             Route::get('pending-accounts', [AdminAccountsController::class, 'pending']);
             Route::post('accounts/{user}/approve', [AdminAccountsController::class, 'approve']);
             Route::post('accounts/{user}/reject', [AdminAccountsController::class, 'reject']);
+            Route::post('accounts/{user}/suspend', [AdminAccountsController::class, 'suspend']);
+            Route::post('accounts/{user}/activate', [AdminAccountsController::class, 'activate']);
+            Route::delete('accounts/{user}', [AdminAccountsController::class, 'destroy']);
+            Route::post('accounts/{user}/restore', [AdminAccountsController::class, 'restore'])->withTrashed();
         });
     });
 
@@ -33,6 +37,8 @@ Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {
         Route::post('teachers', [CenterManagementController::class, 'storeTeacher']);
         Route::get('teachers', [CenterManagementController::class, 'teachers']);
         Route::get('students', [CenterManagementController::class, 'students']);
+        Route::put('teachers/{teacher}', [CenterManagementController::class, 'updateTeacher']);
+        Route::delete('teachers/{teacher}', [CenterManagementController::class, 'destroyTeacher']);
     });
 
     // Teacher's students (Supervisor, owning Center, or the Teacher themselves)

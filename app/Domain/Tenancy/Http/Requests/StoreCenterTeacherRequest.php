@@ -19,13 +19,17 @@ final class StoreCenterTeacherRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'mobile' => ['required', 'string', 'min:10', 'max:20', 'regex:/^[0-9+]+$/', Rule::unique('users', 'mobile')],
-            'email' => ['nullable', 'email', 'max:255', Rule::unique('users', 'email')],
+            'mobile' => ['nullable', 'string', 'min:10', 'max:20', 'regex:/^[0-9+]+$/', Rule::unique('users', 'mobile')],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')],
             'password' => ['required', 'string', 'min:8'],
-            'governorate' => ['nullable', 'string', 'max:100'],
-            'subject' => ['required', 'string', 'max:120'],
-            'grade_levels' => ['nullable', 'array'],
-            'grade_levels.*' => ['string', 'max:50'],
+            'governorate_ar' => ['nullable', 'string', 'max:100'],
+            'governorate_en' => ['nullable', 'string', 'max:100'],
+            'subject_ar' => ['nullable', 'string', 'max:120'],
+            'subject_en' => ['nullable', 'string', 'max:120'],
+            'grade_levels_ar' => ['nullable', 'array', 'max:50'],
+            'grade_levels_ar.*' => ['string', 'max:100'],
+            'grade_levels_en' => ['nullable', 'array', 'max:50'],
+            'grade_levels_en.*' => ['string', 'max:100'],
         ];
     }
 }

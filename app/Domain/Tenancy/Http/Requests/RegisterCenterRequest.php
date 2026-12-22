@@ -19,13 +19,15 @@ final class RegisterCenterRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'mobile' => ['required', 'string', 'min:10', 'max:20', 'regex:/^[0-9+]+$/', Rule::unique('users', 'mobile')],
-            'email' => ['nullable', 'email', 'max:255', Rule::unique('users', 'email')],
+            'mobile' => ['nullable', 'string', 'min:10', 'max:20', 'regex:/^[0-9+]+$/', Rule::unique('users', 'mobile')],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')],
             'password' => ['required', 'string', 'min:8'],
-            'governorate' => ['nullable', 'string', 'max:100'],
-            'center_name' => ['required', 'string', 'max:255'],
+            'governorate_ar' => ['nullable', 'string', 'max:100'],
+            'governorate_en' => ['nullable', 'string', 'max:100'],
+            'locale' => ['nullable', Rule::in(['ar', 'en'])],
             'approx_teachers_count' => ['nullable', 'integer', 'min:0', 'max:10000'],
-            'address' => ['nullable', 'string', 'max:255'],
+            'address_ar' => ['nullable', 'string', 'max:255'],
+            'address_en' => ['nullable', 'string', 'max:255'],
         ];
     }
 }

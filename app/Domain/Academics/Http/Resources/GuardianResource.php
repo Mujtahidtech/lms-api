@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Academics\Http\Resources;
 
 use App\Domain\Academics\Models\Guardian;
+use App\Support\Bilingual;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -21,6 +22,8 @@ final class GuardianResource extends JsonResource
                 'id' => $this->user->id,
                 'name' => $this->user->name,
                 'slug' => $this->user->slug,
+                'mobile' => $this->user->mobile,
+                ...Bilingual::present($this->user, 'governorate'),
                 'status' => $this->user->status->value,
             ] : null),
             'students' => $this->whenLoaded('students', fn () => $this->students->map(fn ($s): array => [

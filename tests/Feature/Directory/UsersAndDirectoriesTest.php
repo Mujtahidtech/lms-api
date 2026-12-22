@@ -16,35 +16,34 @@ test('supervisor can list all four non-supervisor roles with filters and directo
     // Center 1
     $c1 = $this->postJson('/api/v1/auth/center/register', [
         'name' => 'Owner 1',
-        'mobile' => '01010000001',
+        'mobile' => '01010000001', 'email' => 'u01010000001@lms.test',
         'password' => 'Password123!',
-        'center_name' => 'Center One',
     ])->assertCreated();
     $c1Id = $c1->json('data.center.id');
     asToken($adminToken)->postJson('/api/v1/admin/accounts/'.$c1->json('data.center.user_id').'/approve')->assertOk();
-    $c1Token = $this->postJson('/api/v1/auth/login', ['login' => '01010000001', 'password' => 'Password123!'])->json('data.token');
+    $c1Token = $this->postJson('/api/v1/auth/login', ['email' => 'u01010000001@lms.test', 'password' => 'Password123!'])->json('data.token');
 
     // Center 1 teacher
     $ct1 = asToken($c1Token)->postJson("/api/v1/centers/{$c1Id}/teachers", [
         'name' => 'Center Teacher 1',
-        'mobile' => '01010000002',
+        'mobile' => '01010000002', 'email' => 'u01010000002@lms.test',
         'password' => 'Password123!',
-        'subject' => 'Arabic',
+        'subject_en' => 'Arabic',
     ])->assertCreated();
     $ct1Id = $ct1->json('data.teacher.id');
-    $ct1Token = $this->postJson('/api/v1/auth/login', ['login' => '01010000002', 'password' => 'Password123!'])->json('data.token');
+    $ct1Token = $this->postJson('/api/v1/auth/login', ['email' => 'u01010000002@lms.test', 'password' => 'Password123!'])->json('data.token');
 
     // Independent teacher
     $it1 = $this->postJson('/api/v1/auth/teacher/register', [
         'name' => 'Independent Teacher 1',
-        'mobile' => '01010000003',
+        'mobile' => '01010000003', 'email' => 'u01010000003@lms.test',
         'password' => 'Password123!',
-        'governorate' => 'Alexandria',
-        'subject' => 'English',
+        'governorate_en' => 'Alexandria',
+        'subject_en' => 'English',
     ])->assertCreated();
     asToken($adminToken)->postJson('/api/v1/admin/accounts/'.$it1->json('data.teacher.user_id').'/approve')->assertOk();
     $it1Id = $it1->json('data.teacher.id');
-    $it1Token = $this->postJson('/api/v1/auth/login', ['login' => '01010000003', 'password' => 'Password123!'])->json('data.token');
+    $it1Token = $this->postJson('/api/v1/auth/login', ['email' => 'u01010000003@lms.test', 'password' => 'Password123!'])->json('data.token');
 
     // Students
     $s1 = asToken($c1Token)->postJson('/api/v1/students', [

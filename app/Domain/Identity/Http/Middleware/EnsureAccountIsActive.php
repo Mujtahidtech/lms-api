@@ -12,6 +12,10 @@ use Symfony\Component\HttpFoundation\Response;
 
 final class EnsureAccountIsActive
 {
+    public const VIEW_ONLY = 'view_only';
+
+    public const FULL = 'full';
+
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();
@@ -20,7 +24,17 @@ final class EnsureAccountIsActive
         }
 
         if ($user->status === AccountStatus::Pending) {
-            return ApiResponse::error('ACCOUNT_PENDING_APPROVAL', 'Your account is pending supervisor approval.', [], 403);
+            // View-only until a supervisor approves the account: reads pass, every change is refused.
+            if ($request->isMethodSafe()) {
+                return $next($request);
+            }
+
+            return ApiResponse::error(
+                'ACCOUNT_PENDING_APPROVAL',
+                'Your account is waiting for supervisor approval. You can browse, but changes are disabled until it is approved.',
+                ['access' => self::VIEW_ONLY],
+                403,
+            );
         }
 
         if ($user->status === AccountStatus::Rejected) {

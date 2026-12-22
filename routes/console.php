@@ -1,8 +1,9 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+declare(strict_types=1);
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+use Illuminate\Support\Facades\Schedule;
+
+Schedule::command('subscriptions:sync')->dailyAt('00:10');
+Schedule::command('lms:daily-notifications')->dailyAt('09:00');
+Schedule::command('enrollments:expire')->hourly();

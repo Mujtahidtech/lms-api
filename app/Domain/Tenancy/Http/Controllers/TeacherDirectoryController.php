@@ -33,11 +33,13 @@ final class TeacherDirectoryController
         }
 
         if (is_string($subject) && $subject !== '') {
-            $query->where('subject', 'like', '%'.trim($subject).'%');
+            $like = '%'.trim($subject).'%';
+            $query->where(fn ($q) => $q->where('subject_ar', 'like', $like)->orWhere('subject_en', 'like', $like));
         }
 
         if (is_string($governorate) && $governorate !== '') {
-            $query->whereHas('user', fn ($q) => $q->where('governorate', trim($governorate)));
+            $value = trim($governorate);
+            $query->whereHas('user', fn ($q) => $q->where(fn ($w) => $w->where('governorate_ar', $value)->orWhere('governorate_en', $value)));
         }
 
         if (is_string($search) && $search !== '') {
@@ -82,11 +84,13 @@ final class TeacherDirectoryController
         }
 
         if (is_string($subject) && $subject !== '') {
-            $query->where('subject', 'like', '%'.trim($subject).'%');
+            $like = '%'.trim($subject).'%';
+            $query->where(fn ($q) => $q->where('subject_ar', 'like', $like)->orWhere('subject_en', 'like', $like));
         }
 
         if (is_string($governorate) && $governorate !== '') {
-            $query->whereHas('user', fn ($q) => $q->where('governorate', trim($governorate)));
+            $value = trim($governorate);
+            $query->whereHas('user', fn ($q) => $q->where(fn ($w) => $w->where('governorate_ar', $value)->orWhere('governorate_en', $value)));
         }
 
         if (is_string($search) && $search !== '') {
