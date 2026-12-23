@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\Response;
 
 final class QuestionBankController
 {
@@ -131,6 +132,14 @@ final class QuestionBankController
         $question->delete();
 
         return ApiResponse::success(['deleted' => true]);
+    }
+
+    /** Signed route for a question's image. */
+    public function image(Question $question): Response
+    {
+        abort_unless($question->image_path !== null, 404);
+
+        return FileStorage::serve($question->image_path);
     }
 
     /** @return array<string, mixed> */
