@@ -140,3 +140,10 @@ Status of the Mujtahid LMS v2 backend on 2026-12-21. `[x]` = done and checked, `
 - [x] Requests that expect 401 with no token turn off Postman's cookie jar, so the sign-in cookie cannot turn them into 200.
 - [x] No tokens, admin secret, URL signatures or local paths in the saved files. Postman 323/323 passed with the real sample files.
 
+
+## 13. Live server check and fixes
+
+- [x] Full collection run on https://lms-api.mujtahid.tech: 323/323 passed, video upload to R2 included. Findings in `docs/07-live-check-report.md`.
+- [x] A signed-out request always gets 401 JSON, also without `Accept: application/json` (it was a 500).
+- [x] Question images come back as `image_url` (exam paper included) and students' photo answers as `answer_image_url`.
+- [x] 171 tests pass. Postman 324/324 passed.

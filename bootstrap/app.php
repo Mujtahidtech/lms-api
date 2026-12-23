@@ -38,6 +38,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Runs before any route middleware, so auth:sanctum sees the cookie token as a Bearer token.
         $middleware->prepend(AuthenticateFromCookie::class);
 
+        // This is an API with no login page: a signed-out request always gets 401 JSON, whatever its Accept header is.
+        $middleware->redirectGuestsTo(fn (): ?string => null);
+
         $middleware->api(append: [
             SecurityHeaders::class,
             SetLocale::class,

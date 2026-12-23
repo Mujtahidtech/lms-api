@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Assessments\Http\Controllers;
 
+use App\Domain\Assessments\Models\AttemptAnswer;
 use App\Domain\Assessments\Models\Exam;
 use App\Domain\Assessments\Models\ExamAttempt;
 use App\Domain\Assessments\Models\Question;
@@ -17,6 +18,7 @@ use App\Domain\Team\Models\Group;
 use App\Support\Access;
 use App\Support\ApiResponse;
 use App\Support\Audit;
+use App\Support\FileStorage;
 use App\Support\Spreadsheet;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -26,6 +28,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 final class ExamController
 {
@@ -256,6 +259,14 @@ final class ExamController
         Audit::log($request->user(), 'exam.attempt.deleted', $attempt->exam);
 
         return ApiResponse::success(['deleted' => true]);
+    }
+
+    /** Signed route for the photo a student answered with. */
+    public function answerImage(AttemptAnswer $answer): Response
+    {
+        abort_unless($answer->answer_image_path !== null, 404);
+
+        return FileStorage::serve($answer->answer_image_path);
     }
 
     public function results(Request $request, Exam $exam): JsonResponse

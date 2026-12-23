@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('signed')->group(function (): void {
     Route::get('media/assignments/{assignment}', [AssignmentController::class, 'downloadAttachment'])->name('media.assignment');
     Route::get('media/submissions/{submission}', [AssignmentController::class, 'downloadSubmission'])->name('media.submission');
+    Route::get('media/questions/{question}', [QuestionBankController::class, 'image'])->name('media.question');
+    Route::get('media/answers/{answer}', [ExamController::class, 'answerImage'])->name('media.answer');
 });
 
 Route::middleware(['auth:sanctum', 'account.active'])->group(function (): void {

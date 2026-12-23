@@ -104,12 +104,16 @@ final class ExamService
             $questions = $questions->sortBy(fn (Question $q) => crc32($attempt->id.$q->id))->values();
         }
 
+        // Image links must outlive the exam timer, whatever its length.
+        $linksExpire = now()->addMinutes((int) config('lms.uploads.temporary_url_minutes', 120))->max($attempt->expires_at->copy()->addMinutes(5));
+
         return $questions->map(fn (Question $q) => [
             'id' => $q->id,
             'type' => $q->type,
             'body' => $q->toArray()['body'],
             'body_ar' => $q->body_ar,
             'body_en' => $q->body_en,
+            'image_url' => $q->imageLink($linksExpire),
             'points' => (float) $q->pivot->points,
             'allow_image_answer' => $q->allow_image_answer,
             'options' => $q->type === 'mcq'
